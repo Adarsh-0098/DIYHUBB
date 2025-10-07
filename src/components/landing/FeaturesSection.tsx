@@ -55,7 +55,7 @@ const FeaturesSection = () => {
   }, [inView]);
 
   return (
-    <section id="features" ref={ref} className="py-20 md:py-32 bg-background/90 backdrop-blur-sm">
+    <section id="features" ref={ref} className="py-20 md:py-32 bg-transparent">
       <div className="container mx-auto px-4 md:px-6">
         <div className="max-w-4xl mx-auto text-center mb-16">
           <h2 className="font-headline text-4xl md:text-5xl font-bold text-primary">
@@ -69,7 +69,7 @@ const FeaturesSection = () => {
           {features.map((feature, index) => {
             const image = PlaceHolderImages.find(img => img.id === feature.imageId);
             return (
-              <Card key={index} className="feature-card opacity-0 bg-card overflow-hidden shadow-lg transition-transform hover:scale-105 hover:shadow-2xl">
+              <Card key={index} className="feature-card opacity-0 bg-card/80 backdrop-blur-sm overflow-hidden shadow-lg transition-transform hover:scale-105 hover:shadow-2xl">
                 {image && (
                   <div className="aspect-video overflow-hidden">
                     <Image

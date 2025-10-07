@@ -12,8 +12,8 @@ import { Label } from "@/components/ui/label"
 
 export default function SignupPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-sm">
+    <div className="flex min-h-screen items-center justify-center bg-transparent p-4">
+      <Card className="w-full max-w-sm bg-card/80 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-2xl font-headline">Sign Up</CardTitle>
           <CardDescription>

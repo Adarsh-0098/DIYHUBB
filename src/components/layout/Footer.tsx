@@ -5,7 +5,7 @@ import { Logo } from '@/lib/icons';
 
 const Footer = () => {
   return (
-    <footer className="bg-background/90 backdrop-blur-sm py-8">
+    <footer className="bg-transparent py-8">
       <div className="container mx-auto px-4 md:px-6">
         <div className="grid gap-8 md:grid-cols-3">
           <div className="flex flex-col gap-4">

@@ -4,7 +4,7 @@ import Footer from '@/components/layout/Footer';
 
 export default function UploadLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-col min-h-screen bg-background">
+    <div className="flex flex-col min-h-screen bg-transparent">
       <Header />
       <main className="flex-grow pt-20">
         {children}

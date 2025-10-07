@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 const DemoSection = () => {
   return (
-    <section id="demo" className="py-20 md:py-32 bg-background/90 backdrop-blur-sm">
+    <section id="demo" className="py-20 md:py-32 bg-transparent">
       <div className="container mx-auto px-4 md:px-6">
         <div className="grid md:grid-cols-2 gap-12 items-center">
           <div className="text-center md:text-left">
@@ -18,7 +18,7 @@ const DemoSection = () => {
               <Link href="/upload">Try the Demo</Link>
             </Button>
           </div>
-          <div className="relative aspect-square bg-primary/10 rounded-2xl flex items-center justify-center p-8">
+          <div className="relative aspect-square bg-primary/10 rounded-2xl flex items-center justify-center p-8 backdrop-blur-sm">
             <div className="w-full h-full border-2 border-dashed border-primary/50 rounded-xl flex items-center justify-center">
               <p className="text-muted-foreground">
                 [Interactive 3D Transformation Demo Here]
