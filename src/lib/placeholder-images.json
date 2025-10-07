@@ -31,39 +31,39 @@
       "imageHint": "market stall"
     },
     {
-      "id": "rustic-shelf",
-      "description": "A rustic wooden shelf made from reclaimed wood.",
-      "imageUrl": "https://picsum.photos/seed/shelf/600/400",
-      "imageHint": "rustic shelf"
+      "id": "painted-chair",
+      "description": "A brightly painted wooden chair.",
+      "imageUrl": "https://picsum.photos/seed/painted-chair/600/400",
+      "imageHint": "painted chair"
     },
     {
       "id": "pallet-coffee-table",
       "description": "A coffee table made from wooden pallets.",
-      "imageUrl": "https://picsum.photos/seed/pallet/600/400",
+      "imageUrl": "https://picsum.photos/seed/pallet-table/600/400",
       "imageHint": "pallet table"
     },
     {
       "id": "suitcase-chair",
       "description": "A vintage suitcase turned into a unique chair.",
-      "imageUrl": "https://picsum.photos/seed/suitcase/600/400",
+      "imageUrl": "https://picsum.photos/seed/suitcase-chair/600/400",
       "imageHint": "suitcase chair"
     },
     {
-      "id": "bottle-lamp",
-      "description": "A lamp made from a glass bottle.",
-      "imageUrl": "https://picsum.photos/seed/bottle/600/400",
-      "imageHint": "bottle lamp"
+      "id": "bookshelf-table",
+      "description": "An old bookshelf turned into a console table.",
+      "imageUrl": "https://picsum.photos/seed/bookshelf-table/600/400",
+      "imageHint": "bookshelf table"
     },
     {
-      "id": "tire-ottoman",
-      "description": "An old tire repurposed into a stylish ottoman.",
-      "imageUrl": "https://picsum.photos/seed/tire/600/400",
-      "imageHint": "tire ottoman"
+      "id": "denim-sofa",
+      "description": "A sofa reupholstered with recycled denim.",
+      "imageUrl": "https://picsum.photos/seed/denim-sofa/600/400",
+      "imageHint": "denim sofa"
     },
     {
       "id": "ladder-bookshelf",
       "description": "An old wooden ladder converted into a bookshelf.",
-      "imageUrl": "https://picsum.photos/seed/ladder/600/400",
+      "imageUrl": "https://picsum.photos/seed/ladder-shelf/600/400",
       "imageHint": "ladder bookshelf"
     }
   ]
