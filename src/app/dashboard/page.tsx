@@ -1,17 +1,119 @@
 'use client';
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
+import { useUser, useFirestore, useMemoFirebase, useCollection } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { LayoutGrid, MessageSquare, Package, Sparkles } from 'lucide-react';
+import { LayoutGrid, MessageSquare, Package, Sparkles, User, ShoppingBag } from 'lucide-react';
+import { collection } from 'firebase/firestore';
 
 // Import components from their original pages
 import UploadPageContent from '../upload/page';
 import GalleryPageContent from '../gallery/page';
 import ForumPageContent from '../forum/page';
 import MarketplacePageContent from '../marketplace/page';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import Image from 'next/image';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+
+type UserProject = {
+  id: string;
+  title: string;
+  description: string;
+  difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
+  imageUrl: string;
+  imageHint: string;
+  createdAt: any;
+};
+
+type UserListing = {
+  id: string;
+  name: string;
+  price: number;
+  imageUrl: string;
+  category: string;
+  createdAt: any;
+};
+
+const formatPrice = (price: number) => {
+    return new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+    }).format(price);
+};
+
+const MyProjectsTab = ({ userId }: { userId: string }) => {
+  const firestore = useFirestore();
+  const query = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'user-projects');
+  }, [firestore, userId]);
+  
+  const { data: projects, isLoading } = useCollection<UserProject>(query);
+  
+  const userProjects = useMemo(() => {
+      return projects?.filter((p: any) => p.authorId === userId) || [];
+  }, [projects, userId]);
+
+  if (isLoading) return <div className="text-center py-8"><Loader2 className="h-8 w-8 animate-spin mx-auto" /></div>;
+  if (userProjects.length === 0) return <p className="text-center text-muted-foreground py-8">You haven't shared any projects yet.</p>;
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {userProjects.map(project => (
+        <Card key={project.id}>
+          <div className="aspect-video relative">
+            <Image src={project.imageUrl} alt={project.title} fill className="object-cover rounded-t-lg" />
+          </div>
+          <CardHeader>
+            <CardTitle>{project.title}</CardTitle>
+            <CardDescription><Badge>{project.difficulty}</Badge></CardDescription>
+          </CardHeader>
+          <CardFooter>
+            <Button variant="outline" className="w-full">View Project</Button>
+          </CardFooter>
+        </Card>
+      ))}
+    </div>
+  );
+};
+
+const MyListingsTab = ({ userId }: { userId: string }) => {
+  const firestore = useFirestore();
+  const query = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'listings');
+  }, [firestore, userId]);
+  const { data: listings, isLoading } = useCollection<UserListing>(query);
+
+  const userListings = useMemo(() => {
+      return listings?.filter((l: any) => l.sellerId === userId) || [];
+  }, [listings, userId]);
+
+  if (isLoading) return <div className="text-center py-8"><Loader2 className="h-8 w-8 animate-spin mx-auto" /></div>;
+  if (userListings.length === 0) return <p className="text-center text-muted-foreground py-8">You have no active listings.</p>;
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      {userListings.map(listing => (
+        <Card key={listing.id}>
+           <div className="aspect-square relative">
+            <Image src={listing.imageUrl} alt={listing.name} fill className="object-cover rounded-t-lg" />
+          </div>
+          <CardContent className="p-4">
+            <h3 className="font-semibold truncate">{listing.name}</h3>
+            <p className="text-lg font-bold">{formatPrice(listing.price)}</p>
+          </CardContent>
+           <CardFooter>
+            <Button variant="outline" className="w-full">Manage Listing</Button>
+          </CardFooter>
+        </Card>
+      ))}
+    </div>
+  );
+};
 
 
 const DashboardPage = () => {
@@ -51,14 +153,22 @@ const DashboardPage = () => {
       </header>
 
       <Tabs defaultValue="upload" className="w-full">
-        <TabsList className="grid w-full grid-cols-1 sm:grid-cols-2 md:grid-cols-4">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 md:grid-cols-6">
           <TabsTrigger value="upload"><Sparkles className="mr-2" />AI Ideas</TabsTrigger>
-          <TabsTrigger value="gallery"><LayoutGrid className="mr-2" />Gallery</TabsTrigger>
-          <TabsTrigger value="forum"><MessageSquare className="mr-2" />Forum</TabsTrigger>
+          <TabsTrigger value="my-projects"><User className="mr-2" />My Projects</TabsTrigger>
+          <TabsTrigger value="my-listings"><ShoppingBag className="mr-2" />My Listings</TabsTrigger>
+          <TabsTrigger value="gallery"><LayoutGrid className="mr-2" />Community Gallery</TabsTrigger>
+          <TabsTrigger value="forum"><MessageSquare className="mr-2" />Community Forum</TabsTrigger>
           <TabsTrigger value="marketplace"><Package className="mr-2" />Marketplace</TabsTrigger>
         </TabsList>
         <TabsContent value="upload" className="mt-8">
           <UploadPageContent />
+        </TabsContent>
+         <TabsContent value="my-projects" className="mt-8">
+           <MyProjectsTab userId={user.uid} />
+        </TabsContent>
+        <TabsContent value="my-listings" className="mt-8">
+           <MyListingsTab userId={user.uid} />
         </TabsContent>
         <TabsContent value="gallery" className="mt-8">
            <GalleryPageContent />
