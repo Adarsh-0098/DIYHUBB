@@ -1,4 +1,6 @@
 
+import { PlaceHolderImages } from './placeholder-images';
+
 export type Post = {
   id: string;
   title: string;
@@ -7,7 +9,14 @@ export type Post = {
   authorName: string;
   createdAt: Date;
   likes: number;
+  imageUrl?: string;
+  imageHint?: string;
 };
+
+const getImageUrlAndHint = (id: string) => {
+    const image = PlaceHolderImages.find(img => img.id === id);
+    return image ? { imageUrl: image.imageUrl, imageHint: image.imageHint } : { imageUrl: `https://picsum.photos/seed/${id}/600/400`, imageHint: id.replace('-', ' ') };
+}
 
 export const examplePosts: Post[] = [
   {
@@ -18,6 +27,7 @@ export const examplePosts: Post[] = [
     authorName: 'DIYNewbie',
     createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2), // 2 hours ago
     likes: 5,
+    ...getImageUrlAndHint('pallet-coffee-table'),
   },
   {
     id: 'fp2',
@@ -27,6 +37,7 @@ export const examplePosts: Post[] = [
     authorName: 'CreativeCaitlin',
     createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24), // 1 day ago
     likes: 22,
+    ...getImageUrlAndHint('suitcase-chair'),
   },
   {
     id: 'fp3',
@@ -36,6 +47,7 @@ export const examplePosts: Post[] = [
     authorName: 'FrustratedPainter',
     createdAt: new Date(Date.now() - 1000 * 60 * 60 * 8), // 8 hours ago
     likes: 12,
+    ...getImageUrlAndHint('painted-chair'),
   },
   {
     id: 'fp4',
@@ -45,6 +57,7 @@ export const examplePosts: Post[] = [
     authorName: 'EcoFriendlyMaker',
     createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 3), // 3 days ago
     likes: 18,
+    ...getImageUrlAndHint('diy-library'),
   },
   {
     id: 'fp5',
@@ -54,6 +67,8 @@ export const examplePosts: Post[] = [
     authorName: 'IdeaGenerator',
     createdAt: new Date(Date.now() - 1000 * 60 * 30), // 30 minutes ago
     likes: 2,
+    imageUrl: 'https://images.unsplash.com/photo-1593111245367-584c2438965c?q=80&w=1964&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+    imageHint: 'old door',
   },
   {
     id: 'fp6',
@@ -63,5 +78,6 @@ export const examplePosts: Post[] = [
     authorName: 'UpholsteryRookie',
     createdAt: new Date(Date.now() - 1000 * 60 * 60 * 48), // 2 days ago
     likes: 31,
+    ...getImageUrlAndHint('denim-sofa'),
   },
 ];

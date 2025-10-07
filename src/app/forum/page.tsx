@@ -15,7 +15,8 @@ import { ThumbsUp, MessageSquare, Share2, PlusCircle, Loader2 } from 'lucide-rea
 import { formatDistanceToNow } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
 import anime from 'animejs';
-import { examplePosts, type Post as ExamplePost } from '@/lib/forum-posts';
+import { examplePosts } from '@/lib/forum-posts';
+import Image from 'next/image';
 
 type ForumPost = {
   id: string;
@@ -25,6 +26,8 @@ type ForumPost = {
   authorName: string;
   createdAt: any;
   likes: number;
+  imageUrl?: string;
+  imageHint?: string;
 };
 
 type ForumComment = {
@@ -52,7 +55,11 @@ const ForumPage = () => {
   const allPosts = useMemo(() => {
     const combined = [...examplePosts];
     if (firestorePosts) {
-      combined.push(...firestorePosts);
+      const formattedFirestorePosts = firestorePosts.map(p => ({
+        ...p,
+        imageUrl: p.imageUrl || `https://picsum.photos/seed/${p.id}/600/400`,
+      }))
+      combined.push(...formattedFirestorePosts);
     }
     return combined;
   }, [firestorePosts]);
@@ -90,7 +97,7 @@ const ForumPage = () => {
         </div>
       )}
 
-      <div className="grid gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <AnimatePresence>
         {sortedPosts.map(post => (
           <motion.div
@@ -101,7 +108,18 @@ const ForumPage = () => {
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.3 }}
           >
-            <Card className="cursor-pointer hover:shadow-lg transition-shadow" onClick={() => setSelectedPost(post)}>
+            <Card className="cursor-pointer hover:shadow-lg transition-shadow h-full flex flex-col" onClick={() => setSelectedPost(post)}>
+               {post.imageUrl && (
+                <div className="aspect-video relative">
+                  <Image
+                    src={post.imageUrl}
+                    alt={post.title}
+                    fill
+                    className="object-cover rounded-t-lg"
+                    data-ai-hint={post.imageHint}
+                  />
+                </div>
+              )}
               <CardHeader>
                 <CardTitle className="font-headline text-xl text-primary">{post.title}</CardTitle>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -113,10 +131,10 @@ const ForumPage = () => {
                   <span>{post.createdAt ? formatDistanceToNow(post.createdAt?.toDate ? post.createdAt.toDate() : new Date(post.createdAt), { addSuffix: true }) : 'Just now'}</span>
                 </div>
               </CardHeader>
-              <CardContent>
-                <p className="line-clamp-2 text-muted-foreground">{post.content}</p>
+              <CardContent className="flex-grow">
+                <p className="line-clamp-3 text-muted-foreground">{post.content}</p>
               </CardContent>
-              <CardFooter className="flex items-center gap-4">
+              <CardFooter className="flex items-center gap-4 mt-auto">
                 <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); handleLikePost(post.id); }}>
                   <ThumbsUp className="mr-2 h-4 w-4" /> {post.likes || 0}
                 </Button>
@@ -147,7 +165,30 @@ const CreatePostDialog = ({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
   const { user } = useUser();
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setImageFile(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+  
+  const fileToDataUri = (file: File): Promise<string> => {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -155,9 +196,15 @@ const CreatePostDialog = ({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
 
     setIsSubmitting(true);
     try {
+        let imageUrl = '';
+        if (imageFile) {
+            imageUrl = await fileToDataUri(imageFile);
+        }
+
       await addDoc(collection(firestore, 'forum-posts'), {
         title,
         content,
+        imageUrl,
         authorId: user.uid,
         authorName: user.displayName || 'Anonymous',
         createdAt: serverTimestamp(),
@@ -165,6 +212,8 @@ const CreatePostDialog = ({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
       });
       setTitle('');
       setContent('');
+      setImageFile(null);
+      setImagePreview(null);
       onOpenChange(false);
     } catch (error) {
       console.error("Error creating post:", error);
@@ -184,6 +233,15 @@ const CreatePostDialog = ({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
           <div className="grid gap-4 py-4">
             <Input placeholder="Post Title" value={title} onChange={(e) => setTitle(e.target.value)} required />
             <Textarea placeholder="What's on your mind?" value={content} onChange={(e) => setContent(e.target.value)} rows={6} required />
+             <div>
+                <Label htmlFor="image">Image (Optional)</Label>
+                <Input id="image" type="file" accept="image/*" onChange={handleImageChange} />
+              </div>
+              {imagePreview && (
+                <div className="mt-4 border rounded-md p-2 flex justify-center">
+                    <Image src={imagePreview} alt="Image preview" width={200} height={200} className="rounded-md object-contain" />
+                </div>
+              )}
           </div>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
@@ -272,7 +330,18 @@ const PostViewDialog = ({ post, onOpenChange }: { post: ForumPost, onOpenChange:
             <span>{post.createdAt ? formatDistanceToNow(post.createdAt?.toDate ? post.createdAt.toDate() : new Date(post.createdAt), { addSuffix: true }) : 'Just now'}</span>
           </div>
         </DialogHeader>
-        <div className="max-h-[60vh] overflow-y-auto p-1 -mx-1">
+        <div className="max-h-[60vh] overflow-y-auto p-1 -mx-1 pr-4">
+           {post.imageUrl && (
+            <div className="relative aspect-video rounded-md overflow-hidden my-4">
+                <Image
+                    src={post.imageUrl}
+                    alt={post.title}
+                    fill
+                    className="object-cover"
+                    data-ai-hint={post.imageHint}
+                />
+            </div>
+            )}
           <p className="text-foreground my-4 whitespace-pre-wrap">{post.content}</p>
 
           <div className="border-t pt-4">
