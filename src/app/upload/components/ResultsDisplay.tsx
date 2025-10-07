@@ -1,11 +1,12 @@
 'use client';
 import type { AnalyzeUploadedFurnitureOutput } from '@/ai/flows/analyze-uploaded-furniture';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { CheckCircle, ChevronDown } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import anime from 'animejs';
+import { cn } from '@/lib/utils';
+import { buttonVariants } from '@/components/ui/button';
 
 type ResultsDisplayProps = {
   result: AnalyzeUploadedFurnitureOutput;
@@ -42,11 +43,9 @@ const ResultsDisplay = ({ result }: ResultsDisplayProps) => {
             <CardContent>
               <Accordion type="single" collapsible>
                 <AccordionItem value={`item-${index}`}>
-                  <AccordionTrigger>
-                    <Button variant="outline">
+                  <AccordionTrigger className={cn(buttonVariants({ variant: "outline" }), "justify-start gap-2")}>
                       View Steps
                       <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
-                    </Button>
                   </AccordionTrigger>
                   <AccordionContent className="pt-4">
                     <ul className="space-y-3">
