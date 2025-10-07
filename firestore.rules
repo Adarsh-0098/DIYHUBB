@@ -1,56 +1,101 @@
 /**
- * @file Firestore Security Rules for ReFurnishAI - Prototyping Mode
+ * @fileOverview Firestore Security Rules for ReFurnishAI platform.
  *
- * Core Philosophy: This ruleset enforces a strict user-ownership model,
- * where each user can only access their own data.
+ * Core Philosophy:
+ * This ruleset enforces a user-ownership model for user accounts,
+ * public read access for DIY upcycling projects/tutorials, and
+ * owner-only write access for user-submitted projects. Data shape
+ * validation is relaxed for rapid prototyping, focusing instead on
+ * authorization.
  *
- * Data Structure: All data is nested under /users/{userId}, representing individual
- * user accounts.
+ * Data Structure:
+ * - /users/{userId}: Stores private user account data, accessible only to the owning user.
+ * - /projects/{projectId}: Stores public DIY upcycling projects, readable by anyone.
+ * - /user-projects/{userProjectId}: Stores user-submitted upcycling projects, publicly readable but writable only by the author.
  *
  * Key Security Decisions:
- * - Users can only create, read, update, and delete their own user account data.
- * - No user listing is allowed to protect user privacy.
+ * - User accounts are strictly private; listing all user accounts is forbidden.
+ * - Public projects are readable by everyone.
+ * - User-submitted projects are readable by all, but only the author can modify them.
  *
- * Denormalization for Authorization:  Not currently utilized but will be in future entities.
- *
- * Structural Segregation:  User data is stored in a private user subcollection.
+ * Denormalization for Authorization:
+ * - UserProject documents contain an `authorId` field to enable simple owner checks.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Enforces that only the user with the matching userId can access their own user account data.
+     * @description Checks if the request is authenticated.
+     * @returns {boolean} True if the request is authenticated, false otherwise.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the authenticated user is the owner of the resource.
+     * @param {string} userId The user ID to compare against the request's authentication UID.
+     * @returns {boolean} True if the user is the owner, false otherwise.
+     */
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    /**
+     * @description Checks if the authenticated user is the existing owner of the resource, verifying both ownership and existence.
+     * @param {string} userId The user ID to compare against the resource's ID.
+     * @returns {boolean} True if the user is the owner and the resource exists, false otherwise.
+     */
+    function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+    }
+    
+    /**
+     * @description Defines the rule for user documents.
      * @path /users/{userId}
-     * @allow (create) User with ID 'user123' creates their account.
-     *   request.auth.uid == 'user123', request.resource.data.id == 'user123'
-     * @allow (get) User with ID 'user123' reads their account.
-     *   request.auth.uid == 'user123'
-     * @allow (update) User with ID 'user123' updates their account.
-     *   request.auth.uid == 'user123'
-     * @allow (delete) User with ID 'user123' deletes their account.
-     *   request.auth.uid == 'user123'
-     * @deny (create) User with ID 'user123' tries to create an account with ID 'user456'.
-     *   request.auth.uid == 'user123', request.resource.data.id == 'user456'
-     * @deny (get) User with ID 'user123' tries to read user account data for user with ID 'user456'.
-     *   request.auth.uid == 'user123'
-     * @principle Enforces document ownership for all operations.
+     * @allow (create) - Authenticated user can create their own user document if the userId matches their auth.uid.
+     * @allow (get, update, delete) - Authenticated user can get, update, and delete their own user document if the userId matches their auth.uid.
+     * @deny (list) - Listing user documents is not allowed.
+     * @deny (create) - Authenticated user cannot create a user document if the userId does not match their auth.uid.
+     * @deny (update, delete) - Authenticated user cannot update or delete a user document if the userId does not match their auth.uid.
+     * @principle Enforces document ownership for user data.
      */
     match /users/{userId} {
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
       allow get: if isOwner(userId);
       allow list: if false;
-
       allow create: if isOwner(userId) && request.resource.data.id == userId;
       allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
       allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Defines the rules for upcycling projects.
+     * @path /projects/{projectId}
+     * @allow (get, list) - All users can read upcycling projects.
+     * @deny (create, update, delete) - No user can create, update, or delete upcycling projects through the client.
+     * @principle Public read access, no client-side writes.
+     */
+    match /projects/{projectId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Defines the rules for user-submitted upcycling projects.
+     * @path /user-projects/{userProjectId}
+     * @allow (get, list) - All users can read user-submitted upcycling projects.
+     * @allow (create) - Authenticated users can create user-submitted upcycling projects if the authorId matches their auth.uid.
+     * @allow (update, delete) - Only the author of the project can update or delete it.
+     * @deny (create) - Authenticated users cannot create user-submitted upcycling projects if the authorId does not match their auth.uid.
+     * @deny (update, delete) - Users cannot update or delete a project they don't own or that doesn't exist.
+     * @principle Public read access, owner-only write access, validates authorId on create, enforces existence on update/delete.
+     */
+    match /user-projects/{userProjectId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+      allow update: if isExistingOwner(resource.data.authorId);
+      allow delete: if isExistingOwner(resource.data.authorId);
     }
   }
 }
