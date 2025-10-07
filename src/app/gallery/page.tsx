@@ -1,6 +1,6 @@
 
 'use client';
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { projects, type Project } from '@/lib/projects';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -10,13 +10,22 @@ import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import anime from 'animejs';
 import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Search } from 'lucide-react';
+import { CheckCircle, Search, ShoppingCart } from 'lucide-react';
 
 const allMaterials = Array.from(new Set(projects.flatMap(p => p.materials)));
 
@@ -24,6 +33,7 @@ export default function GalleryPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedMaterial, setSelectedMaterial] = useState('all');
   const [filteredProjects, setFilteredProjects] = useState<Project[]>(projects);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const galleryRef = useRef(null);
 
   useEffect(() => {
@@ -58,6 +68,10 @@ export default function GalleryPage() {
       duration: 300,
       easing: 'easeOutQuad'
     });
+  };
+  
+  const handleViewTutorial = (project: Project) => {
+    setSelectedProject(project);
   };
 
   return (
@@ -140,7 +154,7 @@ export default function GalleryPage() {
                       {project.difficulty}
                     </Badge>
                   </div>
-                  <Button className="w-full mt-auto">View Tutorial</Button>
+                  <Button className="w-full mt-auto" onClick={() => handleViewTutorial(project)}>View Tutorial</Button>
                 </CardContent>
               </Card>
             </motion.div>
@@ -152,6 +166,57 @@ export default function GalleryPage() {
             <p className="text-muted-foreground text-lg">No projects found. Try a different search or filter.</p>
           </div>
         )}
+        
+        {selectedProject && (
+        <Dialog open={!!selectedProject} onOpenChange={() => setSelectedProject(null)}>
+          <DialogContent className="sm:max-w-2xl">
+            <DialogHeader>
+              <DialogTitle className="font-headline text-2xl text-primary">{selectedProject.title}</DialogTitle>
+              <DialogDescription>{selectedProject.description}</DialogDescription>
+            </DialogHeader>
+            <ScrollArea className="max-h-[60vh] pr-6">
+                <div className="relative aspect-video rounded-md overflow-hidden my-4">
+                    <Image
+                        src={selectedProject.imageUrl}
+                        alt={selectedProject.title}
+                        layout="fill"
+                        objectFit="cover"
+                        data-ai-hint={selectedProject.imageHint}
+                    />
+                </div>
+
+                <div className="my-6">
+                    <h3 className="font-headline text-lg font-semibold mb-3 flex items-center gap-2"><ShoppingCart className="h-5 w-5"/> Materials Needed</h3>
+                    <ul className="grid grid-cols-2 gap-2 text-sm text-muted-foreground">
+                        {selectedProject.materials.map((material, i) => (
+                            <li key={i} className="flex items-center gap-2">
+                                <Badge variant="secondary">{material}</Badge>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+              
+              <div>
+                <h3 className="font-headline text-lg font-semibold mb-4">Step-by-Step Instructions</h3>
+                <ul className="space-y-4">
+                  {selectedProject.steps.map((step, i) => (
+                    <li key={i} className="flex items-start gap-3">
+                        <CheckCircle className="h-5 w-5 text-green-500 mt-1 flex-shrink-0" />
+                        <div>
+                            <p className="font-semibold">Step {i + 1}</p>
+                            <p className="text-muted-foreground">{step}</p>
+                        </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </ScrollArea>
+            <DialogFooter>
+                <Button onClick={() => setSelectedProject(null)}>Close</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }
