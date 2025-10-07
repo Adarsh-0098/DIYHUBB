@@ -287,13 +287,6 @@ const PostViewDialog = ({ post, onOpenChange }: { post: ForumPost, onOpenChange:
     }
   }, [sortedComments]);
 
-  useEffect(() => {
-    document.body.classList.add('no-scroll');
-    return () => {
-      document.body.classList.remove('no-scroll');
-    };
-  }, []);
-
   const handleCommentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!firestore || !user || !newComment.trim() || examplePosts.find(p => p.id === post.id)) return;
