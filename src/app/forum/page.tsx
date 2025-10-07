@@ -81,7 +81,7 @@ const ForumPage = () => {
   };
 
   return (
-    <div className="container mx-auto px-4 md:px-6 py-12">
+    <div className="container mx-auto max-w-4xl px-4 md:px-6 py-12">
       <div className="flex justify-between items-center mb-8">
         <h1 className="font-headline text-4xl md:text-5xl font-bold text-primary">Community Forum</h1>
         <Button onClick={() => setIsCreatePostOpen(true)}>
@@ -97,7 +97,7 @@ const ForumPage = () => {
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="space-y-6">
         <AnimatePresence>
         {sortedPosts.map(post => (
           <motion.div
@@ -107,44 +107,52 @@ const ForumPage = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.3 }}
+            className="cursor-pointer"
+            onClick={() => setSelectedPost(post)}
           >
-            <Card className="cursor-pointer hover:shadow-lg transition-shadow h-full flex flex-col" onClick={() => setSelectedPost(post)}>
-               {post.imageUrl && (
-                <div className="aspect-video relative">
-                  <Image
-                    src={post.imageUrl}
-                    alt={post.title}
-                    fill
-                    className="object-cover rounded-t-lg"
-                    data-ai-hint={post.imageHint}
-                  />
-                </div>
-              )}
-              <CardHeader>
-                <CardTitle className="font-headline text-xl text-primary">{post.title}</CardTitle>
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Avatar className="h-6 w-6">
+            <Card className="hover:bg-card/90 transition-colors">
+              <div className="p-6">
+                <div className="flex items-start gap-4">
+                  <Avatar className="h-10 w-10">
                     <AvatarFallback>{post.authorName?.charAt(0) || 'A'}</AvatarFallback>
                   </Avatar>
-                  <span>{post.authorName}</span>
-                  <span>·</span>
-                  <span>{post.createdAt ? formatDistanceToNow(post.createdAt?.toDate ? post.createdAt.toDate() : new Date(post.createdAt), { addSuffix: true }) : 'Just now'}</span>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 text-sm">
+                      <span className="font-bold text-foreground">{post.authorName}</span>
+                      <span className="text-muted-foreground">·</span>
+                      <span className="text-muted-foreground">{post.createdAt ? formatDistanceToNow(post.createdAt?.toDate ? post.createdAt.toDate() : new Date(post.createdAt), { addSuffix: true }) : 'Just now'}</span>
+                    </div>
+                    <CardTitle className="font-headline text-xl text-primary mt-1">{post.title}</CardTitle>
+                    <CardContent className="p-0 mt-3">
+                      <p className="text-muted-foreground line-clamp-3">{post.content}</p>
+                    </CardContent>
+                  </div>
                 </div>
-              </CardHeader>
-              <CardContent className="flex-grow">
-                <p className="line-clamp-3 text-muted-foreground">{post.content}</p>
-              </CardContent>
-              <CardFooter className="flex items-center gap-4 mt-auto">
-                <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); handleLikePost(post.id); }}>
-                  <ThumbsUp className="mr-2 h-4 w-4" /> {post.likes || 0}
-                </Button>
-                <Button variant="ghost" size="sm">
-                  <MessageSquare className="mr-2 h-4 w-4" /> Comment
-                </Button>
-                <Button variant="ghost" size="sm">
-                  <Share2 className="mr-2 h-4 w-4" /> Share
-                </Button>
-              </CardFooter>
+
+                {post.imageUrl && (
+                  <div className="mt-4 aspect-video relative rounded-lg overflow-hidden border">
+                    <Image
+                      src={post.imageUrl}
+                      alt={post.title}
+                      fill
+                      className="object-cover"
+                      data-ai-hint={post.imageHint}
+                    />
+                  </div>
+                )}
+                
+                <CardFooter className="p-0 mt-4 flex items-center gap-4">
+                  <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); handleLikePost(post.id); }}>
+                    <ThumbsUp className="mr-2 h-4 w-4" /> {post.likes || 0}
+                  </Button>
+                  <Button variant="ghost" size="sm">
+                    <MessageSquare className="mr-2 h-4 w-4" /> Comment
+                  </Button>
+                  <Button variant="ghost" size="sm">
+                    <Share2 className="mr-2 h-4 w-4" /> Share
+                  </Button>
+                </CardFooter>
+              </div>
             </Card>
           </motion.div>
         ))}
@@ -168,6 +176,16 @@ const CreatePostDialog = ({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+        setTitle('');
+        setContent('');
+        setImageFile(null);
+        setImagePreview(null);
+        setIsSubmitting(false);
+    }
+  }, [isOpen])
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -210,10 +228,6 @@ const CreatePostDialog = ({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
         createdAt: serverTimestamp(),
         likes: 0,
       });
-      setTitle('');
-      setContent('');
-      setImageFile(null);
-      setImagePreview(null);
       onOpenChange(false);
     } catch (error) {
       console.error("Error creating post:", error);
@@ -276,6 +290,18 @@ const PostViewDialog = ({ post, onOpenChange }: { post: ForumPost, onOpenChange:
   }, [comments]);
   
   useEffect(() => {
+    const handleScrollLock = (isOpen: boolean) => {
+      if (isOpen) {
+        document.body.classList.add('no-scroll');
+      } else {
+        document.body.classList.remove('no-scroll');
+      }
+    };
+    handleScrollLock(true);
+    return () => handleScrollLock(false);
+  }, []);
+
+  useEffect(() => {
     if (commentsRef.current) {
         anime({
             targets: commentsRef.current.children,
@@ -320,19 +346,23 @@ const PostViewDialog = ({ post, onOpenChange }: { post: ForumPost, onOpenChange:
     <Dialog open={true} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle className="font-headline text-2xl text-primary">{post.title}</DialogTitle>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground pt-2">
-            <Avatar className="h-6 w-6">
+          <div className="flex items-start gap-4">
+            <Avatar className="h-10 w-10">
                 <AvatarFallback>{post.authorName?.charAt(0) || 'A'}</AvatarFallback>
             </Avatar>
-            <span>{post.authorName}</span>
-            <span>·</span>
-            <span>{post.createdAt ? formatDistanceToNow(post.createdAt?.toDate ? post.createdAt.toDate() : new Date(post.createdAt), { addSuffix: true }) : 'Just now'}</span>
+            <div>
+              <DialogTitle className="font-headline text-2xl text-primary">{post.title}</DialogTitle>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground pt-1">
+                <span>{post.authorName}</span>
+                <span>·</span>
+                <span>{post.createdAt ? formatDistanceToNow(post.createdAt?.toDate ? post.createdAt.toDate() : new Date(post.createdAt), { addSuffix: true }) : 'Just now'}</span>
+              </div>
+            </div>
           </div>
         </DialogHeader>
         <div className="max-h-[60vh] overflow-y-auto p-1 -mx-1 pr-4">
            {post.imageUrl && (
-            <div className="relative aspect-video rounded-md overflow-hidden my-4">
+            <div className="relative aspect-video rounded-md overflow-hidden my-4 border">
                 <Image
                     src={post.imageUrl}
                     alt={post.title}
