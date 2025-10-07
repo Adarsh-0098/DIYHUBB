@@ -8,26 +8,10 @@ const formSchema = z.object({
   photo: z.instanceof(File).refine(file => file.size > 0, 'A photo is required.'),
 });
 
-function fileToDataUri(file: File): Promise<string> {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-            if (typeof reader.result === 'string') {
-                resolve(reader.result);
-            } else {
-                reject(new Error('Failed to read file as a data URI.'));
-            }
-        };
-        reader.onerror = (error) => {
-            reject(error);
-        };
-        reader.readAsDataURL(file);
-    });
-}
-// Hack to get Buffer on client for fileToDataUri.
-// In a real app, this should be handled by a proper build process.
-if (typeof window !== 'undefined') {
-    (window as any).Buffer = (window as any).Buffer || { from: (str: string, enc: string) => str };
+async function fileToDataUri(file: File): Promise<string> {
+  const arrayBuffer = await file.arrayBuffer();
+  const buffer = Buffer.from(arrayBuffer);
+  return `data:${file.type};base64,${buffer.toString('base64')}`;
 }
 
 export async function runAnalysis(
@@ -52,19 +36,7 @@ export async function runAnalysis(
   const { description, photo } = validatedFields.data;
   
   try {
-    const photoDataUri = await new Promise<string>((resolve, reject) => {
-      const reader = new (require('stream').Readable)();
-      const chunks: any[] = [];
-      reader._read = () => {};
-      reader.push(Buffer.from(await photo.arrayBuffer()));
-      reader.push(null);
-      reader.on('data', chunk => chunks.push(chunk));
-      reader.on('end', () => {
-        const buffer = Buffer.concat(chunks);
-        resolve(`data:${photo.type};base64,${buffer.toString('base64')}`);
-      });
-      reader.on('error', reject);
-    });
+    const photoDataUri = await fileToDataUri(photo);
 
     const result = await analyzeUploadedFurniture({
       furnitureDescription: description,
