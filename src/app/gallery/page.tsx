@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { projects as initialProjects, type Project } from '@/lib/projects';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -36,7 +36,7 @@ const allMaterials = Array.from(new Set(initialProjects.flatMap(p => p.materials
 export default function GalleryPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedMaterial, setSelectedMaterial] = useState('all');
-  const [filteredProjects, setFilteredProjects] = useState<Project[]>(initialProjects);
+  const [filteredProjects, setFilteredProjects] = useState<Project[]>([]);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [isShareDialogOpen, setIsShareDialogOpen] = useState(false);
   const galleryRef = useRef(null);
@@ -50,12 +50,11 @@ export default function GalleryPage() {
   
   const { data: userProjects, isLoading: userProjectsLoading } = useCollection<Project>(userProjectsQuery);
 
-  const allProjects = useMemoFirebase(() => {
+  const allProjects = useMemo(() => {
     const combined = [...initialProjects];
     if (userProjects) {
         const formattedUserProjects = userProjects.map(p => ({
             ...p,
-            // ensure all fields are present
             id: p.id,
             title: p.title || 'Untitled',
             description: p.description || '',
@@ -64,6 +63,8 @@ export default function GalleryPage() {
             imageUrl: p.imageUrl || `https://picsum.photos/seed/${p.id}/600/400`,
             imageHint: p.imageHint || 'user project',
             steps: p.steps || [],
+            // Ensure createdAt is a string or compatible type if needed for sorting
+            createdAt: p.createdAt, 
         }));
       combined.push(...formattedUserProjects);
     }
@@ -293,6 +294,7 @@ function ShareProjectDialog({ isOpen, onOpenChange }: { isOpen: boolean; onOpenC
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const firestore = useFirestore();
   const { user } = useUser();
+  const formRef = useRef<HTMLFormElement>(null);
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -326,8 +328,10 @@ function ShareProjectDialog({ isOpen, onOpenChange }: { isOpen: boolean; onOpenC
         setIsSubmitting(false);
         return;
       }
-    } else if (imagePreview) {
-        imageUrl = imagePreview;
+    } else {
+        alert("Please upload an image for your project.");
+        setIsSubmitting(false);
+        return;
     }
     
     try {
@@ -346,6 +350,7 @@ function ShareProjectDialog({ isOpen, onOpenChange }: { isOpen: boolean; onOpenC
       await addDoc(collection(firestore, 'user-projects'), docData);
       onOpenChange(false);
       setImagePreview(null);
+      formRef.current?.reset();
     } catch (error) {
       console.error("Error adding document: ", error);
       alert("Failed to submit project. Please try again.");
@@ -354,14 +359,20 @@ function ShareProjectDialog({ isOpen, onOpenChange }: { isOpen: boolean; onOpenC
     }
   };
 
+  const handleClose = () => {
+    onOpenChange(false);
+    setImagePreview(null);
+    formRef.current?.reset();
+  }
+
   return (
-     <Dialog open={isOpen} onOpenChange={(open) => { onOpenChange(open); if (!open) setImagePreview(null); }}>
+     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="font-headline text-2xl text-primary">Share Your Creation</DialogTitle>
           <DialogDescription>Fill out the details below to add your project to the gallery.</DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit}>
+        <form ref={formRef} onSubmit={handleSubmit}>
           <ScrollArea className="max-h-[60vh] pr-6">
             <div className="space-y-4 py-4">
               <div>
@@ -395,17 +406,17 @@ function ShareProjectDialog({ isOpen, onOpenChange }: { isOpen: boolean; onOpenC
               </div>
               <div>
                 <Label htmlFor="image">Project Image</Label>
-                <Input id="image" name="image" type="file" accept="image/*" onChange={handleImageChange} />
+                <Input id="image" name="image" type="file" accept="image/*" onChange={handleImageChange} required />
               </div>
               {imagePreview && (
-                <div className="border rounded-md p-2">
-                    <Image src={imagePreview} alt="Project preview" width={200} height={200} className="rounded-md object-contain mx-auto" />
+                <div className="mt-4 border rounded-md p-2 flex justify-center">
+                    <Image src={imagePreview} alt="Project preview" width={200} height={200} className="rounded-md object-contain" />
                 </div>
               )}
             </div>
           </ScrollArea>
           <DialogFooter className="mt-4">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
+            <Button type="button" variant="ghost" onClick={handleClose}>Cancel</Button>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Submit Project
@@ -416,4 +427,3 @@ function ShareProjectDialog({ isOpen, onOpenChange }: { isOpen: boolean; onOpenC
     </Dialog>
   );
 }
-    
