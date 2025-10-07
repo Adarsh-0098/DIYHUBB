@@ -1,0 +1,63 @@
+{
+  "entities": {
+    "UserAccount": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserAccount",
+      "type": "object",
+      "description": "Represents a user account within the ReFurnishAI platform. Stores basic user information and preferences.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user account."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "username": {
+          "type": "string",
+          "description": "User's chosen username for the platform."
+        },
+        "registrationDate": {
+          "type": "string",
+          "description": "Date and time the user registered.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "username",
+        "registrationDate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "UserAccount",
+          "schema": {
+            "$ref": "#/backend/entities/UserAccount"
+          },
+          "description": "Stores user account information. Data is private and only accessible to the user with the matching userId. Includes denormalized 'members' map for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user account."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "This Firestore data structure is designed to support the ReFurnishAI platform, focusing on user accounts and their association with upcycling projects (to be built in future iterations). It emphasizes security, scalability, and maintainability by adhering to the core design principles. \n\n**Authorization Independence:**\nThe `/users/{userId}` collection is the foundation, ensuring that all user-related data is scoped to their individual account. No cross-collection `get()` calls are needed for basic user data access. Future entities extending the model must also guarantee authorization independence. Membership maps can be extended and denormalized for collaborative entities.\n\n**Structural Segregation:**\nThe `/users/{userId}` collection segregates user account data. This enforces a homogeneous security posture.\n\n**Access Modeling:**\nPath-based ownership (`/users/{userId}`) is used to secure user accounts. All data stored directly under a user's document is implicitly owned by that user. This structure ensures clear ownership and simplifies security rules.\n\n**QAPs (Rules are not Filters):**\nThe structure enables secure `list` operations within the `/users/{userId}` collection because access is based solely on the `userId` in the path. A user can only list their own accounts, preventing unauthorized access to other users' data. \n\n**Invariants:**\nThe structure supports invariants such as ownership by using the `userId` path parameter. Timestamps are directly stored as fields (`registrationDate`) and can be used in rules to enforce constraints on data creation and modification. Denormalization is not present in the current configuration, but can be extended for future entities with collaborative membership maps."
+  }
+}
