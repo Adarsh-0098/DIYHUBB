@@ -318,7 +318,7 @@ function ShareProjectDialog({ isOpen, onOpenChange }: { isOpen: boolean; onOpenC
     }
 
     const imageFile = formData.get('image') as File;
-    let imageUrl = `https://picsum.photos/seed/${Math.random()}/600/400`; // Default placeholder
+    let imageUrl = '';
     if (imageFile && imageFile.size > 0) {
       try {
         imageUrl = await fileToDataUri(imageFile);
