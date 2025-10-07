@@ -17,6 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 
 type UserProject = {
   id: string;
@@ -153,14 +154,17 @@ const DashboardPage = () => {
       </header>
 
       <Tabs defaultValue="upload" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 md:grid-cols-6">
-          <TabsTrigger value="upload"><Sparkles className="mr-2" />AI Ideas</TabsTrigger>
-          <TabsTrigger value="my-projects"><User className="mr-2" />My Projects</TabsTrigger>
-          <TabsTrigger value="my-listings"><ShoppingBag className="mr-2" />My Listings</TabsTrigger>
-          <TabsTrigger value="gallery"><LayoutGrid className="mr-2" />Community Gallery</TabsTrigger>
-          <TabsTrigger value="forum"><MessageSquare className="mr-2" />Community Forum</TabsTrigger>
-          <TabsTrigger value="marketplace"><Package className="mr-2" />Marketplace</TabsTrigger>
-        </TabsList>
+        <ScrollArea className="w-full whitespace-nowrap">
+          <TabsList className="inline-flex w-max">
+            <TabsTrigger value="upload"><Sparkles className="mr-2" />AI Ideas</TabsTrigger>
+            <TabsTrigger value="my-projects"><User className="mr-2" />My Projects</TabsTrigger>
+            <TabsTrigger value="my-listings"><ShoppingBag className="mr-2" />My Listings</TabsTrigger>
+            <TabsTrigger value="gallery"><LayoutGrid className="mr-2" />Community Gallery</TabsTrigger>
+            <TabsTrigger value="forum"><MessageSquare className="mr-2" />Community Forum</TabsTrigger>
+            <TabsTrigger value="marketplace"><Package className="mr-2" />Marketplace</TabsTrigger>
+          </TabsList>
+          <ScrollBar orientation="horizontal" />
+        </ScrollArea>
         <TabsContent value="upload" className="mt-8">
           <UploadPageContent />
         </TabsContent>
