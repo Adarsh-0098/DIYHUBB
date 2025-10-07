@@ -61,6 +61,9 @@
   body {
     @apply bg-background text-foreground;
   }
+  body.no-scroll {
+    overflow: hidden;
+  }
 }
 
 @layer utilities {
