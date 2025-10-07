@@ -38,9 +38,9 @@ const allCategories = ['All', ...Array.from(new Set(exampleItems.map(p => p.cate
 const allLocations = ['All', ...Array.from(new Set(exampleItems.map(p => p.location)))];
 
 const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'USD',
+      currency: 'INR',
     }).format(price);
   };
 
@@ -49,7 +49,7 @@ export default function MarketplacePage() {
     searchTerm: '',
     category: 'All',
     location: 'All',
-    price: [500],
+    price: [40000],
   });
   const [filteredItems, setFilteredItems] = useState<MarketplaceItem[]>([]);
   const [isListItemOpen, setIsListItemOpen] = useState(false);
@@ -167,7 +167,7 @@ export default function MarketplacePage() {
              {/* Price Slider */}
             <div className="lg:col-span-full">
                  <Label htmlFor="price" className="text-sm font-medium">Max Price: {formatPrice(filters.price[0])}</Label>
-                <Slider id="price" max={500} step={10} value={filters.price} onValueChange={v => setFilters(f => ({...f, price: v}))} />
+                <Slider id="price" max={40000} step={1000} value={filters.price} onValueChange={v => setFilters(f => ({...f, price: v}))} />
             </div>
         </div>
          <div className="mt-6 text-center">
@@ -340,7 +340,7 @@ function ListItemDialog({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChang
               <div><Label htmlFor="name">Item Name</Label><Input id="name" name="name" required /></div>
               <div><Label htmlFor="description">Description</Label><Textarea id="description" name="description" required /></div>
               <div className="grid grid-cols-2 gap-4">
-                <div><Label htmlFor="price">Price (USD)</Label><Input id="price" name="price" type="number" step="0.01" required /></div>
+                <div><Label htmlFor="price">Price (INR)</Label><Input id="price" name="price" type="number" step="0.01" required /></div>
                  <div>
                     <Label htmlFor="category">Category</Label>
                      <Select name="category" defaultValue="Furniture">
