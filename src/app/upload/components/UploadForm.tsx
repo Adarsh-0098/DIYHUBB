@@ -10,7 +10,7 @@ import Image from 'next/image';
 import { useState } from 'react';
 
 type FormValues = {
-  description: string;
+  description?: string;
   photo: FileList;
 };
 
@@ -38,7 +38,9 @@ const UploadForm = ({ onSubmit, isLoading }: UploadFormProps) => {
 
   const handleFormSubmit: SubmitHandler<FormValues> = (data) => {
     const formData = new FormData();
-    formData.append('description', data.description);
+    if (data.description) {
+      formData.append('description', data.description);
+    }
     if (data.photo.length > 0) {
       formData.append('photo', data.photo[0]);
     }
@@ -53,15 +55,13 @@ const UploadForm = ({ onSubmit, isLoading }: UploadFormProps) => {
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="space-y-2">
-            <Label htmlFor="description">Furniture Description</Label>
+            <Label htmlFor="description">Furniture Description (Optional)</Label>
             <Textarea
               id="description"
               placeholder="e.g., An old wooden chair with some scratches on the legs. The seat is fabric but worn out."
-              {...register('description', { required: 'Description is required', minLength: { value: 10, message: 'Description must be at least 10 characters long.' } })}
-              className={errors.description ? 'border-destructive' : ''}
+              {...register('description')}
               rows={4}
             />
-            {errors.description && <p className="text-sm text-destructive">{errors.description.message}</p>}
           </div>
           <div className="space-y-2">
             <Label htmlFor="photo">Upload Photo</Label>

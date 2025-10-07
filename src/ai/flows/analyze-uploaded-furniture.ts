@@ -19,6 +19,7 @@ const AnalyzeUploadedFurnitureInputSchema = z.object({
     ),
   furnitureDescription: z
     .string()
+    .optional()
     .describe('A description of the furniture including type, condition, and any specific features.'),
 });
 export type AnalyzeUploadedFurnitureInput = z.infer<typeof AnalyzeUploadedFurnitureInputSchema>;
@@ -46,9 +47,11 @@ const prompt = ai.definePrompt({
   output: {schema: AnalyzeUploadedFurnitureOutputSchema},
   prompt: `You are an AI assistant that specializes in providing creative and sustainable upcycling ideas for furniture.
 
-  The user will provide a description of their furniture and a photo. Analyze the furniture and provide a list of upcycling recommendations.
+  The user will provide a photo of their furniture, and may optionally provide a description. Analyze the furniture and provide a list of upcycling recommendations.
 
+  {{#if furnitureDescription}}
   Furniture Description: {{{furnitureDescription}}}
+  {{/if}}
   Furniture Photo: {{media url=photoDataUri}}
 
   Provide at least three distinct upcycling ideas.

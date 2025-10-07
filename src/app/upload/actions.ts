@@ -4,7 +4,7 @@ import { analyzeUploadedFurniture, type AnalyzeUploadedFurnitureOutput } from '@
 import { z } from 'zod';
 
 const formSchema = z.object({
-  description: z.string().min(10, 'Please provide a more detailed description.'),
+  description: z.string().optional(),
   photo: z.instanceof(File).refine(file => file.size > 0, 'A photo is required.'),
 });
 
@@ -18,7 +18,7 @@ export async function runAnalysis(
   formData: FormData
 ): Promise<{ success: boolean; data?: AnalyzeUploadedFurnitureOutput, error?: string }> {
   const rawFormData = {
-    description: formData.get('description'),
+    description: formData.get('description') || undefined,
     photo: formData.get('photo'),
   };
 
@@ -27,8 +27,7 @@ export async function runAnalysis(
   if (!validatedFields.success) {
     return {
       success: false,
-      error: validatedFields.error.flatten().fieldErrors.description?.[0] 
-          || validatedFields.error.flatten().fieldErrors.photo?.[0]
+      error: validatedFields.error.flatten().fieldErrors.photo?.[0]
           || "Validation failed."
     };
   }
