@@ -288,7 +288,9 @@ function ListItemDialog({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChang
         console.error("Image conversion error:", err);
         return '';
       });
-    } else {
+    }
+
+    if (!imageUrl) {
         alert("Please upload an image for your item. It is a required field.");
         setIsSubmitting(false);
         return;
