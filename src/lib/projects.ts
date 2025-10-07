@@ -14,7 +14,7 @@ export type Project = {
 
 const getImageUrlAndHint = (id: string) => {
     const image = PlaceHolderImages.find(img => img.id === id);
-    return image ? { imageUrl: image.imageUrl, imageHint: image.imageHint } : { imageUrl: 'https://picsum.photos/seed/default/600/400', imageHint: 'placeholder' };
+    return image ? { imageUrl: image.imageUrl, imageHint: image.imageHint } : { imageUrl: `https://picsum.photos/seed/${id}/600/400`, imageHint: id.replace('-', ' ') };
 }
 
 export const projects: Project[] = [
