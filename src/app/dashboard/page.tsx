@@ -34,7 +34,7 @@ const DashboardPage = () => {
   }
 
   return (
-    <div className="container mx-auto px-4 md:px-6 py-12">
+    <div className="container mx-auto px-4 md:px-6 py-12 pt-28 md:pt-12">
       <header className="mb-12">
         <div className="flex items-center gap-4">
           <Avatar className="h-16 w-16">
@@ -51,7 +51,7 @@ const DashboardPage = () => {
       </header>
 
       <Tabs defaultValue="upload" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-1 sm:grid-cols-2 md:grid-cols-4">
           <TabsTrigger value="upload"><Sparkles className="mr-2" />AI Ideas</TabsTrigger>
           <TabsTrigger value="gallery"><LayoutGrid className="mr-2" />Gallery</TabsTrigger>
           <TabsTrigger value="forum"><MessageSquare className="mr-2" />Forum</TabsTrigger>

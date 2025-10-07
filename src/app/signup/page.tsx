@@ -14,7 +14,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { createUserWithEmailAndPassword } from "firebase/auth";
+import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 import { useAuth, useFirestore, useUser } from "@/firebase";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -52,16 +52,21 @@ export default function SignupPage() {
   }, [user, router]);
   
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    if (!auth || !firestore) return;
+
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
       const user = userCredential.user;
       
       if (user) {
+        const displayName = `${values.firstName} ${values.lastName}`;
+        await updateProfile(user, { displayName });
+
         const userDocRef = doc(firestore, "users", user.uid);
         const userData = {
           id: user.uid,
           email: values.email,
-          username: `${values.firstName} ${values.lastName}`,
+          username: displayName,
           registrationDate: new Date().toISOString(),
         };
         setDocumentNonBlocking(userDocRef, userData, { merge: true });

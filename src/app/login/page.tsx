@@ -47,6 +47,7 @@ export default function LoginPage() {
   }, [user, router]);
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
+    if (!auth) return;
     initiateEmailSignIn(auth, values.email, values.password);
   };
   
