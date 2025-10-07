@@ -26,7 +26,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="font-body antialiased bg-transparent">
+      <body className="font-body antialiased bg-background">
         <ThreeCanvas />
         <div className="relative z-10">
           <SmoothScroll>
