@@ -289,7 +289,7 @@ function ListItemDialog({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChang
         return '';
       });
     } else {
-        alert("Please upload an image for your item.");
+        alert("Please upload an image for your item. It is a required field.");
         setIsSubmitting(false);
         return;
     }
