@@ -7,215 +7,103 @@
       "type": "object",
       "description": "Represents a user account within the ReFurnishAI platform. Stores basic user information and preferences.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the user account."
-        },
-        "email": {
-          "type": "string",
-          "description": "User's email address.",
-          "format": "email"
-        },
-        "username": {
-          "type": "string",
-          "description": "User's chosen username for the platform."
-        },
-        "registrationDate": {
-          "type": "string",
-          "description": "Date and time the user registered.",
-          "format": "date-time"
-        }
+        "id": { "type": "string", "description": "Unique identifier for the user account." },
+        "email": { "type": "string", "description": "User's email address.", "format": "email" },
+        "username": { "type": "string", "description": "User's chosen username for the platform." },
+        "registrationDate": { "type": "string", "description": "Date and time the user registered.", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "email",
-        "username",
-        "registrationDate"
-      ]
+      "required": ["id", "email", "username", "registrationDate"]
     },
     "UpcyclingProject": {
-      "title": "UpcyclingProject",
-      "type": "object",
-      "description": "Represents a single DIY upcycling project or tutorial.",
+      "title": "UpcyclingProject", "type": "object", "description": "Represents a single DIY upcycling project or tutorial.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the project."
-        },
-        "title": {
-          "type": "string",
-          "description": "The title of the upcycling project."
-        },
-        "description": {
-          "type": "string",
-          "description": "A brief description of the project."
-        },
-        "difficulty": {
-          "type": "string",
-          "description": "The difficulty level of the project.",
-          "enum": ["Beginner", "Intermediate", "Advanced"]
-        },
-        "materials": {
-          "type": "array",
-          "description": "A list of materials required for the project.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "imageUrl": {
-            "type": "string",
-            "description": "URL of the project's image."
-        },
-        "steps": {
-            "type": "array",
-            "description": "A list of step-by-step instructions.",
-            "items": {
-                "type": "string"
-            }
-        }
+        "id": { "type": "string", "description": "Unique identifier for the project." },
+        "title": { "type": "string", "description": "The title of the upcycling project." },
+        "description": { "type": "string", "description": "A brief description of the project." },
+        "difficulty": { "type": "string", "description": "The difficulty level of the project.", "enum": ["Beginner", "Intermediate", "Advanced"] },
+        "materials": { "type": "array", "description": "A list of materials required for the project.", "items": { "type": "string" } },
+        "imageUrl": { "type": "string", "description": "URL of the project's image." },
+        "steps": { "type": "array", "description": "A list of step-by-step instructions.", "items": { "type": "string" } }
       },
       "required": ["id", "title", "description", "difficulty", "materials", "imageUrl", "steps"]
     },
     "UserProject": {
-      "title": "UserProject",
-      "type": "object",
-      "description": "Represents a user-submitted upcycling project.",
+      "title": "UserProject", "type": "object", "description": "Represents a user-submitted upcycling project.",
       "properties": {
-        "id": { "type": "string" },
-        "title": { "type": "string" },
-        "description": { "type": "string" },
+        "id": { "type": "string" }, "title": { "type": "string" }, "description": { "type": "string" },
         "difficulty": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced"] },
-        "materials": { "type": "array", "items": { "type": "string" } },
-        "steps": { "type": "array", "items": { "type": "string" } },
-        "imageUrl": { "type": "string" },
-        "authorId": { "type": "string" },
-        "authorName": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "materials": { "type": "array", "items": { "type": "string" } }, "steps": { "type": "array", "items": { "type": "string" } },
+        "imageUrl": { "type": "string" }, "authorId": { "type": "string" }, "authorName": { "type": "string" }, "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["title", "description", "difficulty", "materials", "steps", "imageUrl", "authorId", "createdAt"]
     },
     "ForumPost": {
-      "title": "ForumPost",
-      "type": "object",
-      "description": "Represents a single post in the community forum.",
+      "title": "ForumPost", "type": "object", "description": "Represents a single post in the community forum.",
       "properties": {
-        "id": { "type": "string" },
-        "title": { "type": "string" },
-        "content": { "type": "string" },
-        "authorId": { "type": "string" },
-        "authorName": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" },
+        "id": { "type": "string" }, "title": { "type": "string" }, "content": { "type": "string" },
+        "authorId": { "type": "string" }, "authorName": { "type": "string" }, "createdAt": { "type": "string", "format": "date-time" },
         "likes": { "type": "number", "description": "The number of likes a post has received." }
       },
       "required": ["title", "content", "authorId", "authorName", "createdAt"]
     },
     "ForumComment": {
-      "title": "ForumComment",
-      "type": "object",
-      "description": "Represents a single comment on a forum post.",
+      "title": "ForumComment", "type": "object", "description": "Represents a single comment on a forum post.",
       "properties": {
-        "id": { "type": "string" },
-        "content": { "type": "string" },
-        "authorId": { "type": "string" },
-        "authorName": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "postId": { "type": "string" }
+        "id": { "type": "string" }, "content": { "type": "string" }, "authorId": { "type": "string" },
+        "authorName": { "type": "string" }, "createdAt": { "type": "string", "format": "date-time" }, "postId": { "type": "string" }
       },
       "required": ["content", "authorId", "authorName", "createdAt", "postId"]
+    },
+    "MarketplaceListing": {
+      "title": "MarketplaceListing", "type": "object", "description": "Represents an item listed for sale in the marketplace.",
+      "properties": {
+        "id": { "type": "string" }, "name": { "type": "string" }, "description": { "type": "string" },
+        "price": { "type": "number" }, "category": { "type": "string", "enum": ["Furniture", "Tools", "Materials", "Decor"] },
+        "location": { "type": "string" }, "imageUrl": { "type": "string" }, "sellerId": { "type": "string" }, "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "description", "price", "category", "location", "imageUrl", "sellerId", "createdAt"]
+    },
+    "SellerProfile": {
+      "title": "SellerProfile", "type": "object", "description": "Represents a seller's public profile in the marketplace.",
+      "properties": {
+        "id": { "type": "string" }, "sellerId": { "type": "string", "description": "The user ID of the seller." }, "sellerName": { "type": "string" },
+        "avatarUrl": { "type": "string" }, "location": { "type": "string" }, "memberSince": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sellerId", "sellerName", "location", "memberSince"]
     }
   },
-  "auth": {
-    "providers": [
-      "password",
-      "anonymous"
-    ]
-  },
+  "auth": { "providers": ["password", "anonymous"] },
   "firestore": {
     "structure": [
       {
         "path": "/users/{userId}",
-        "definition": {
-          "entityName": "UserAccount",
-          "schema": {
-            "$ref": "#/backend/entities/UserAccount"
-          },
-          "description": "Stores user account information. Data is private and only accessible to the user with the matching userId. Includes denormalized 'members' map for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user account."
-            }
-          ]
-        }
+        "definition": { "entityName": "UserAccount", "schema": { "$ref": "#/backend/entities/UserAccount" }, "description": "Stores user account information. Data is private and only accessible to the user with the matching userId." }
       },
       {
         "path": "/projects/{projectId}",
-        "definition": {
-            "entityName": "UpcyclingProject",
-            "schema": {
-                "$ref": "#/backend/entities/UpcyclingProject"
-            },
-            "description": "Stores DIY upcycling projects and tutorials. Data is public and readable by all users.",
-            "params": [
-                {
-                    "name": "projectId",
-                    "description": "The unique identifier of the project."
-                }
-            ]
-        }
+        "definition": { "entityName": "UpcyclingProject", "schema": { "$ref": "#/backend/entities/UpcyclingProject" }, "description": "Stores DIY upcycling projects and tutorials. Data is public and readable by all users." }
       },
       {
         "path": "/user-projects/{userProjectId}",
-        "definition": {
-            "entityName": "UserProject",
-            "schema": {
-                "$ref": "#/backend/entities/UserProject"
-            },
-            "description": "Stores user-submitted upcycling projects. Publicly readable, but only the author can create, update, or delete.",
-            "params": [
-                {
-                    "name": "userProjectId",
-                    "description": "The unique identifier of the user-submitted project."
-                }
-            ]
-        }
+        "definition": { "entityName": "UserProject", "schema": { "$ref": "#/backend/entities/UserProject" }, "description": "Stores user-submitted upcycling projects. Publicly readable, but only the author can create, update, or delete." }
       },
-       {
+      {
         "path": "/forum-posts/{postId}",
-        "definition": {
-          "entityName": "ForumPost",
-          "schema": { "$ref": "#/backend/entities/ForumPost" },
-          "description": "Stores community forum posts. Publicly readable, but only the author can create, update, or delete. Likes can be updated by any authenticated user.",
-          "params": [
-            {
-              "name": "postId",
-              "description": "The unique identifier of the forum post."
-            }
-          ]
-        }
+        "definition": { "entityName": "ForumPost", "schema": { "$ref": "#/backend/entities/ForumPost" }, "description": "Stores community forum posts. Publicly readable, but only the author can create, update, or delete. Likes can be updated by any authenticated user." }
       },
       {
         "path": "/forum-posts/{postId}/comments/{commentId}",
-        "definition": {
-          "entityName": "ForumComment",
-          "schema": { "$ref": "#/backend/entities/ForumComment" },
-          "description": "Stores comments for a specific forum post. Publicly readable, but only the author of a comment can update or delete it.",
-          "params": [
-            {
-              "name": "postId",
-              "description": "The unique identifier of the parent forum post."
-            },
-            {
-              "name": "commentId",
-              "description": "The unique identifier of the comment."
-            }
-          ]
-        }
+        "definition": { "entityName": "ForumComment", "schema": { "$ref": "#/backend/entities/ForumComment" }, "description": "Stores comments for a specific forum post. Publicly readable, but only the author of a comment can update or delete it." }
+      },
+      {
+        "path": "/listings/{listingId}",
+        "definition": { "entityName": "MarketplaceListing", "schema": { "$ref": "#/backend/entities/MarketplaceListing" }, "description": "Stores marketplace listings. Publicly readable, but only the seller can manage their own listings." }
+      },
+      {
+        "path": "/sellers/{sellerId}",
+        "definition": { "entityName": "SellerProfile", "schema": { "$ref": "#/backend/entities/SellerProfile" }, "description": "Stores public profiles for sellers. Publicly readable, but only the seller can edit their own profile." }
       }
     ],
-    "reasoning": "This Firestore data structure is designed to support the ReFurnishAI platform, focusing on user accounts, upcycling projects, and a new community forum. It emphasizes security, scalability, and maintainability. A 'forum-posts' collection and a nested 'comments' subcollection are added to support the community forum feature."
+    "reasoning": "This Firestore data structure is designed to support the ReFurnishAI platform, including user accounts, projects, a community forum, and a new marketplace. It adds collections for 'listings' and 'sellers' to support the e-commerce functionality, ensuring proper data separation and security."
   }
 }
-    
-
-    

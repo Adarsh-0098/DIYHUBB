@@ -2,111 +2,103 @@
  * @fileoverview Firestore Security Rules for ReFurnishAI platform.
  *
  * Core Philosophy:
- * This ruleset enforces a user-ownership model for user accounts,
- * public read access for forum posts and projects, and owner-only
- * write access for user-submitted projects and forum content. It prioritizes
- * security by default and assumes all write operations must be explicitly
- * authorized.
+ * This ruleset enforces a strict user-ownership model for user accounts and user-created content while allowing public read access to community-generated content.
  *
  * Data Structure:
- * - /users/{userId}: Stores private user account data, accessible only to the
- *   authenticated user with the matching userId.
- * - /projects/{projectId}: Stores public upcycling projects, readable by all.
- * - /user-projects/{userProjectId}: Stores user-submitted projects, publicly readable,
- *   but only the author can modify them.  Requires an 'authorId' field.
- * - /forum-posts/{postId}: Stores forum posts, publicly readable, but only the
- *   author can modify them.  Requires an 'authorId' field.
- * - /forum-posts/{postId}/comments/{commentId}: Stores comments for forum posts,
- *   publicly readable, but only the author can modify them.  Requires an
- *   'authorId' field.
+ * - /users/{userId}: Stores private user account data, accessible only to the owning user.
+ * - /projects/{projectId}: Stores public upcycling project data, readable by all.
+ * - /user-projects/{userProjectId}: Stores user-submitted projects. Publicly readable, write access restricted to the author.
+ * - /forum-posts/{postId}: Stores forum posts. Publicly readable, write access restricted to the author.
+ * - /forum-posts/{postId}/comments/{commentId}: Stores comments on forum posts. Publicly readable, write access restricted to the comment author.
  *
  * Key Security Decisions:
- * - Users can only access their own data under /users/{userId}.
- * - Forum posts and projects are publicly readable.
- * - User-submitted projects and forum content are owner-writable.
- * - Listing of the /forum-posts collection is allowed for any signed-in user.
+ * - User listing is disabled to protect user privacy.
+ * - Public read access is granted to the /projects, /user-projects and /forum-posts collections, enabling community features.
+ * - Write access to user-generated content is strictly controlled via authorId.
  *
  * Denormalization for Authorization:
- *  - UserProject, ForumPost, and ForumComment documents require 'authorId' field
- *    to determine ownership.
+ * - UserProject documents include an authorId field for simple owner checks.
+ * - ForumPost documents include an authorId field for simple owner checks.
+ * - ForumComment documents include an authorId field for simple owner checks.
  *
  * Structural Segregation:
- *  - Public projects are stored in /projects, while user-submitted projects are
- *    stored in /user-projects. This avoids the need for access control flags
- *    within a single collection.  The same applies to ForumPost, ForumComment,
- *    and UserAccount.
+ * - Private user data is stored under /users/{userId}, while public community content is stored in top-level collections.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Checks if the request is authenticated (user is signed in).
-     * @return {bool} True if the user is signed in, false otherwise.
-     */
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    /**
-     * @description Checks if the authenticated user is the owner of the resource.
-     * @param {string} userId The user ID to compare against the request's auth UID.
-     * @return {bool} True if the user is the owner, false otherwise.
-     */
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
-    }
-
-    /**
-     * @description Checks if the authenticated user is the owner of the existing resource.
-     * @param {string} userId The user ID to compare against the resource's data and request's auth UID.
-     * @return {bool} True if the user is the owner and the resource exists, false otherwise.
-     */
-    function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
-    }
-
-    /**
-     * @description Enforces access control for user accounts.
+     * @description Secure user accounts. Only the authenticated user can read and write their own data.
      * @path /users/{userId}
-     * @allow (create) User with UID 'user123' creates their own account.
-     * @allow (get, update, delete) User with UID 'user123' accesses their own account.
-     * @deny (get, update, delete) User with UID 'user456' attempts to access user 'user123' account.
-     * @principle Enforces document ownership for all operations.
+     * @allow (create) - User with ID 'user123' can create their own account.
+     *   request.auth.uid == 'user123' && request.resource.data.id == 'user123'
+     * @allow (get, update, delete) - User with ID 'user123' can read, update, or delete their own account.
+     *   request.auth.uid == 'user123'
+     * @deny (create) - User with ID 'user456' cannot create an account with ID 'user123'.
+     *   request.auth.uid == 'user456' && request.resource.data.id == 'user123'
+     * @deny (get, update, delete) - User with ID 'user456' cannot read, update, or delete the account of user with ID 'user123'.
+     *   request.auth.uid == 'user456'
+     * @principle Enforces document ownership for user accounts.
      */
     match /users/{userId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
       allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isOwner(userId);
+      allow list: if false; // User listing is not allowed.
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
       allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Enforces access control for upcycling projects.
+     * @description Allows public read access to upcycling projects, with no write access.
      * @path /projects/{projectId}
-     * @allow (get, list) Any user can read upcycling projects.
-     * @deny (create, update, delete) No one can create, update, or delete upcycling projects through the client.
-     * @principle Allows public read access while restricting write access.
+     * @allow (get, list) - Any user can read the project data.
+     *   true
+     * @deny (create, update, delete) - No user can create, update, or delete project data directly.
+     *   false
+     * @principle Allows public read access to projects.
      */
     match /projects/{projectId} {
       allow get, list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow create, update, delete: if false;
     }
 
     /**
-     * @description Enforces access control for user-submitted upcycling projects.
+     * @description Allows public read access to user-submitted projects, but restricts write access to the author.
      * @path /user-projects/{userProjectId}
-     * @allow (get, list) Any user can read user-submitted upcycling projects.
-     * @allow (create) User creates a project with their UID as the authorId.
-     * @allow (update, delete) The author of the project can update or delete it.
-     * @deny (create) User attempts to create a project with a mismatched authorId.
-     * @deny (update, delete) User attempts to update or delete a project they don't own.
-     * @principle Allows public read access with owner-only writes.
+     * @allow (get, list) - Any user can read the user-submitted project data.
+     *   true
+     * @allow (create) - User with ID 'user123' can create a project with authorId 'user123'.
+     *   request.auth.uid == 'user123' && request.resource.data.authorId == 'user123'
+     * @allow (update, delete) - User with ID 'user123' can update or delete their own project (authorId 'user123').
+     *   request.auth.uid == 'user123' && resource.data.authorId == 'user123'
+     * @deny (create) - User with ID 'user456' cannot create a project with authorId 'user123'.
+     *   request.auth.uid == 'user456' && request.resource.data.authorId == 'user123'
+     * @deny (update, delete) - User with ID 'user456' cannot update or delete the project of user with ID 'user123' (authorId 'user123').
+     *   request.auth.uid == 'user456' && resource.data.authorId == 'user123'
+     * @principle Enforces ownership for writes on user-submitted projects while allowing public reads.
      */
     match /user-projects/{userProjectId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(authorId) {
+        return isSignedIn() && request.auth.uid == authorId;
+      }
+
+      function isExistingOwner(authorId) {
+        return isOwner(authorId) && resource != null;
+      }
+
       allow get, list: if true;
       allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
       allow update: if isExistingOwner(resource.data.authorId);
@@ -114,33 +106,67 @@ service cloud.firestore {
     }
 
     /**
-     * @description Enforces access control for forum posts.
+     * @description Allows public read access to forum posts, but restricts write access to the author.
      * @path /forum-posts/{postId}
-     * @allow (get, list) Any user can read forum posts.
-     * @allow (create) User creates a post with their UID as the authorId.
-     * @allow (update, delete) The author of the post can update or delete it.
-     * @deny (create) User attempts to create a post with a mismatched authorId.
-     * @deny (update, delete) User attempts to update or delete a post they don't own.
-     * @principle Allows public read access with owner-only writes.
+     * @allow (get, list) - Any user can read the forum post data.
+     *   true
+     * @allow (create) - User with ID 'user123' can create a post with authorId 'user123'.
+     *   request.auth.uid == 'user123' && request.resource.data.authorId == 'user123'
+     * @allow (update, delete) - User with ID 'user123' can update or delete their own post (authorId 'user123').
+     *   request.auth.uid == 'user123' && resource.data.authorId == 'user123'
+     * @deny (create) - User with ID 'user456' cannot create a post with authorId 'user123'.
+     *   request.auth.uid == 'user456' && request.resource.data.authorId == 'user123'
+     * @deny (update, delete) - User with ID 'user456' cannot update or delete the post of user with ID 'user123' (authorId 'user123').
+     *   request.auth.uid == 'user456' && resource.data.authorId == 'user123'
+     * @principle Enforces ownership for writes on forum posts while allowing public reads.
      */
     match /forum-posts/{postId} {
-      allow get, list: if isSignedIn();
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(authorId) {
+        return isSignedIn() && request.auth.uid == authorId;
+      }
+
+       function isExistingOwner(authorId) {
+        return isOwner(authorId) && resource != null;
+      }
+
+      allow get, list: if true;
       allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
       allow update: if isExistingOwner(resource.data.authorId);
       allow delete: if isExistingOwner(resource.data.authorId);
     }
 
     /**
-     * @description Enforces access control for forum comments.
+     * @description Allows public read access to forum comments, but restricts write access to the author.
      * @path /forum-posts/{postId}/comments/{commentId}
-     * @allow (get, list) Any user can read forum comments.
-     * @allow (create) User creates a comment with their UID as the authorId.
-     * @allow (update, delete) The author of the comment can update or delete it.
-     * @deny (create) User attempts to create a comment with a mismatched authorId.
-     * @deny (update, delete) User attempts to update or delete a comment they don't own.
-     * @principle Allows public read access with owner-only writes.
+     * @allow (get, list) - Any user can read the comment data.
+     *   true
+     * @allow (create) - User with ID 'user123' can create a comment with authorId 'user123'.
+     *   request.auth.uid == 'user123' && request.resource.data.authorId == 'user123'
+     * @allow (update, delete) - User with ID 'user123' can update or delete their own comment (authorId 'user123').
+     *   request.auth.uid == 'user123' && resource.data.authorId == 'user123'
+     * @deny (create) - User with ID 'user456' cannot create a comment with authorId 'user123'.
+     *   request.auth.uid == 'user456' && request.resource.data.authorId == 'user123'
+     * @deny (update, delete) - User with ID 'user456' cannot update or delete the comment of user with ID 'user123' (authorId 'user123').
+     *   request.auth.uid == 'user456' && resource.data.authorId == 'user123'
+     * @principle Enforces ownership for writes on forum comments while allowing public reads.
      */
     match /forum-posts/{postId}/comments/{commentId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(authorId) {
+        return isSignedIn() && request.auth.uid == authorId;
+      }
+
+      function isExistingOwner(authorId) {
+        return isOwner(authorId) && resource != null;
+      }
+
       allow get, list: if true;
       allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
       allow update: if isExistingOwner(resource.data.authorId);
