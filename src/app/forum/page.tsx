@@ -15,6 +15,7 @@ import { ThumbsUp, MessageSquare, Share2, PlusCircle, Loader2 } from 'lucide-rea
 import { formatDistanceToNow } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
 import anime from 'animejs';
+import { examplePosts, type Post as ExamplePost } from '@/lib/forum-posts';
 
 type ForumPost = {
   id: string;
@@ -46,15 +47,26 @@ const ForumPage = () => {
     return collection(firestore, 'forum-posts');
   }, [firestore]);
 
-  const { data: posts, isLoading: postsLoading } = useCollection<ForumPost>(postsQuery);
+  const { data: firestorePosts, isLoading: postsLoading } = useCollection<ForumPost>(postsQuery);
+
+  const allPosts = useMemo(() => {
+    const combined = [...examplePosts];
+    if (firestorePosts) {
+      combined.push(...firestorePosts);
+    }
+    return combined;
+  }, [firestorePosts]);
 
   const sortedPosts = useMemo(() => {
-    if (!posts) return [];
-    return [...posts].sort((a, b) => b.createdAt?.toMillis() - a.createdAt?.toMillis());
-  }, [posts]);
+    return [...allPosts].sort((a, b) => {
+      const dateA = a.createdAt?.toDate ? a.createdAt.toDate() : new Date(a.createdAt);
+      const dateB = b.createdAt?.toDate ? b.createdAt.toDate() : new Date(b.createdAt);
+      return dateB.getTime() - dateA.getTime();
+    });
+  }, [allPosts]);
 
   const handleLikePost = (postId: string) => {
-    if (!firestore || !user) return;
+    if (!firestore || !user || !firestorePosts?.find(p => p.id === postId)) return;
     const postRef = doc(firestore, 'forum-posts', postId);
     updateDoc(postRef, {
       likes: increment(1)
@@ -98,7 +110,7 @@ const ForumPage = () => {
                   </Avatar>
                   <span>{post.authorName}</span>
                   <span>·</span>
-                  <span>{post.createdAt ? formatDistanceToNow(post.createdAt.toDate(), { addSuffix: true }) : 'Just now'}</span>
+                  <span>{post.createdAt ? formatDistanceToNow(post.createdAt?.toDate ? post.createdAt.toDate() : new Date(post.createdAt), { addSuffix: true }) : 'Just now'}</span>
                 </div>
               </CardHeader>
               <CardContent>
@@ -194,7 +206,7 @@ const PostViewDialog = ({ post, onOpenChange }: { post: ForumPost, onOpenChange:
   const commentsRef = useRef<HTMLDivElement>(null);
   
   const commentsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || examplePosts.find(p => p.id === post.id)) return null;
     return collection(firestore, `forum-posts/${post.id}/comments`);
   }, [firestore, post.id]);
 
@@ -219,7 +231,7 @@ const PostViewDialog = ({ post, onOpenChange }: { post: ForumPost, onOpenChange:
 
   const handleCommentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!firestore || !user || !newComment.trim()) return;
+    if (!firestore || !user || !newComment.trim() || examplePosts.find(p => p.id === post.id)) return;
 
     setIsSubmittingComment(true);
     try {
@@ -239,7 +251,7 @@ const PostViewDialog = ({ post, onOpenChange }: { post: ForumPost, onOpenChange:
   };
 
   const handleLikePost = (postId: string) => {
-    if (!firestore || !user) return;
+    if (!firestore || !user || examplePosts.find(p => p.id === postId)) return;
     const postRef = doc(firestore, 'forum-posts', postId);
     updateDoc(postRef, {
       likes: increment(1)
@@ -257,7 +269,7 @@ const PostViewDialog = ({ post, onOpenChange }: { post: ForumPost, onOpenChange:
             </Avatar>
             <span>{post.authorName}</span>
             <span>·</span>
-            <span>{post.createdAt ? formatDistanceToNow(post.createdAt.toDate(), { addSuffix: true }) : 'Just now'}</span>
+            <span>{post.createdAt ? formatDistanceToNow(post.createdAt?.toDate ? post.createdAt.toDate() : new Date(post.createdAt), { addSuffix: true }) : 'Just now'}</span>
           </div>
         </DialogHeader>
         <div className="max-h-[60vh] overflow-y-auto p-1 -mx-1">
@@ -315,5 +327,3 @@ const PostViewDialog = ({ post, onOpenChange }: { post: ForumPost, onOpenChange:
     </Dialog>
   );
 };
-
-    
