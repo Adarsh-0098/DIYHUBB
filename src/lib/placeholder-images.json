@@ -29,6 +29,42 @@
       "description": "A stylish marketplace stall",
       "imageUrl": "https://images.unsplash.com/photo-1533900298318-6b8da08a523e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxtYXJrZXQlMjBzdGFsbHxlbnwwfHx8fDE3NTk3MjU5NDN8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "market stall"
+    },
+    {
+      "id": "rustic-shelf",
+      "description": "A rustic wooden shelf made from reclaimed wood.",
+      "imageUrl": "https://picsum.photos/seed/shelf/600/400",
+      "imageHint": "rustic shelf"
+    },
+    {
+      "id": "pallet-coffee-table",
+      "description": "A coffee table made from wooden pallets.",
+      "imageUrl": "https://picsum.photos/seed/pallet/600/400",
+      "imageHint": "pallet table"
+    },
+    {
+      "id": "suitcase-chair",
+      "description": "A vintage suitcase turned into a unique chair.",
+      "imageUrl": "https://picsum.photos/seed/suitcase/600/400",
+      "imageHint": "suitcase chair"
+    },
+    {
+      "id": "bottle-lamp",
+      "description": "A lamp made from a glass bottle.",
+      "imageUrl": "https://picsum.photos/seed/bottle/600/400",
+      "imageHint": "bottle lamp"
+    },
+    {
+      "id": "tire-ottoman",
+      "description": "An old tire repurposed into a stylish ottoman.",
+      "imageUrl": "https://picsum.photos/seed/tire/600/400",
+      "imageHint": "tire ottoman"
+    },
+    {
+      "id": "ladder-bookshelf",
+      "description": "An old wooden ladder converted into a bookshelf.",
+      "imageUrl": "https://picsum.photos/seed/ladder/600/400",
+      "imageHint": "ladder bookshelf"
     }
   ]
 }

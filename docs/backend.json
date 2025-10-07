@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "UserAccount": {
@@ -31,6 +32,49 @@
         "username",
         "registrationDate"
       ]
+    },
+    "UpcyclingProject": {
+      "title": "UpcyclingProject",
+      "type": "object",
+      "description": "Represents a single DIY upcycling project or tutorial.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the project."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the upcycling project."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the project."
+        },
+        "difficulty": {
+          "type": "string",
+          "description": "The difficulty level of the project.",
+          "enum": ["Beginner", "Intermediate", "Advanced"]
+        },
+        "materials": {
+          "type": "array",
+          "description": "A list of materials required for the project.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "imageUrl": {
+            "type": "string",
+            "description": "URL of the project's image."
+        },
+        "steps": {
+            "type": "array",
+            "description": "A list of step-by-step instructions.",
+            "items": {
+                "type": "string"
+            }
+        }
+      },
+      "required": ["id", "title", "description", "difficulty", "materials", "imageUrl", "steps"]
     }
   },
   "auth": {
@@ -56,8 +100,24 @@
             }
           ]
         }
+      },
+      {
+        "path": "/projects/{projectId}",
+        "definition": {
+            "entityName": "UpcyclingProject",
+            "schema": {
+                "$ref": "#/backend/entities/UpcyclingProject"
+            },
+            "description": "Stores DIY upcycling projects and tutorials. Data is public and readable by all users.",
+            "params": [
+                {
+                    "name": "projectId",
+                    "description": "The unique identifier of the project."
+                }
+            ]
+        }
       }
     ],
-    "reasoning": "This Firestore data structure is designed to support the ReFurnishAI platform, focusing on user accounts and their association with upcycling projects (to be built in future iterations). It emphasizes security, scalability, and maintainability by adhering to the core design principles. \n\n**Authorization Independence:**\nThe `/users/{userId}` collection is the foundation, ensuring that all user-related data is scoped to their individual account. No cross-collection `get()` calls are needed for basic user data access. Future entities extending the model must also guarantee authorization independence. Membership maps can be extended and denormalized for collaborative entities.\n\n**Structural Segregation:**\nThe `/users/{userId}` collection segregates user account data. This enforces a homogeneous security posture.\n\n**Access Modeling:**\nPath-based ownership (`/users/{userId}`) is used to secure user accounts. All data stored directly under a user's document is implicitly owned by that user. This structure ensures clear ownership and simplifies security rules.\n\n**QAPs (Rules are not Filters):**\nThe structure enables secure `list` operations within the `/users/{userId}` collection because access is based solely on the `userId` in the path. A user can only list their own accounts, preventing unauthorized access to other users' data. \n\n**Invariants:**\nThe structure supports invariants such as ownership by using the `userId` path parameter. Timestamps are directly stored as fields (`registrationDate`) and can be used in rules to enforce constraints on data creation and modification. Denormalization is not present in the current configuration, but can be extended for future entities with collaborative membership maps."
+    "reasoning": "This Firestore data structure is designed to support the ReFurnishAI platform, focusing on user accounts and their association with upcycling projects. It emphasizes security, scalability, and maintainability. A public 'projects' collection is added to store DIY tutorials, which are readable by all users."
   }
 }

@@ -1,3 +1,4 @@
+
 'use client';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -52,6 +53,12 @@ const Header = () => {
           >
             Features
           </Link>
+          <Link
+              href="/gallery"
+              className="text-sm font-medium text-foreground/80 transition-colors hover:text-primary"
+            >
+              Gallery
+            </Link>
           <Link
             href="/#community"
             className="text-sm font-medium text-foreground/80 transition-colors hover:text-primary"
