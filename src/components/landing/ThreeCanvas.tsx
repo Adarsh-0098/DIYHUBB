@@ -2,14 +2,24 @@
 
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import Lenis from '@studio-freight/lenis';
 
 const ThreeCanvas = () => {
   const mountRef = useRef<HTMLDivElement>(null);
+  const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
     if (!mountRef.current) return;
 
     const currentMount = mountRef.current;
+
+    // Lenis smooth scroll
+    const lenis = new Lenis({
+        lerp: 0.1,
+        duration: 1.2,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    });
+    lenisRef.current = lenis;
 
     // Scene
     const scene = new THREE.Scene();
@@ -29,59 +39,40 @@ const ThreeCanvas = () => {
     currentMount.appendChild(renderer.domElement);
 
     // Lights
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1.5);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
     scene.add(ambientLight);
+    const pointLight = new THREE.PointLight(0x66ff99, 50, 100);
+    pointLight.position.set(0, 0, 2);
+    scene.add(pointLight);
 
-    const directionalLight = new THREE.DirectionalLight(0x4ff7942, 2.5);
-    directionalLight.position.set(5, 5, 5);
-    scene.add(directionalLight);
+    // Particle Trails / Energy Ribbons
+    const particleCount = 2000;
+    const particlesGeometry = new THREE.BufferGeometry();
+    const posArray = new Float32Array(particleCount * 3);
+    const velocities = new Float32Array(particleCount * 3);
 
-    // 3D Objects (Furniture placeholders)
-    const furnitureGroup = new THREE.Group();
-    const chair = new THREE.Mesh(
-      new THREE.BoxGeometry(1, 1.5, 1),
-      new THREE.MeshStandardMaterial({ color: 0xf5f5dc, roughness: 0.5, metalness: 0.1 })
-    );
-    chair.position.set(-3, 0, 0);
-    furnitureGroup.add(chair);
-
-    const table = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.5, 1.5, 0.2, 32),
-      new THREE.MeshStandardMaterial({ color: 0xf5f5dc, roughness: 0.4, metalness: 0.1 })
-    );
-    table.position.set(3, -1, 0);
-    furnitureGroup.add(table);
-
-    const shelf = new THREE.Mesh(
-      new THREE.BoxGeometry(2, 0.1, 0.8),
-      new THREE.MeshStandardMaterial({ color: 0xf5f5dc, roughness: 0.6, metalness: 0.1 })
-    );
-    shelf.position.set(0, 2, -1);
-    furnitureGroup.add(shelf);
-    
-    scene.add(furnitureGroup);
-
-    // Leaf particles
-    const leafCount = 300;
-    const vertices = [];
-    for (let i = 0; i < leafCount; i++) {
-      const x = (Math.random() - 0.5) * 20;
-      const y = (Math.random() - 0.5) * 20;
-      const z = (Math.random() - 0.5) * 20;
-      vertices.push(x, y, z);
+    for (let i = 0; i < particleCount * 3; i++) {
+      posArray[i] = (Math.random() - 0.5) * 20;
+      velocities[i] = (Math.random() - 0.5) * 0.02;
     }
-    const leafGeometry = new THREE.BufferGeometry();
-    leafGeometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-    const leafMaterial = new THREE.PointsMaterial({
-      color: 0x4f7942,
-      size: 0.08,
-      sizeAttenuation: true,
-      alphaTest: 0.5,
-      transparent: true,
-    });
-    const leaves = new THREE.Points(leafGeometry, leafMaterial);
-    scene.add(leaves);
+    posArray.forEach((_, i) => {
+        if(i % 3 === 1) posArray[i] = Math.random() * 20 - 10;
+    })
 
+
+    particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+
+    const particlesMaterial = new THREE.PointsMaterial({
+      size: 0.025,
+      color: 0x22c55e, // emerald green
+      blending: THREE.AdditiveBlending,
+      transparent: true,
+      opacity: 0.8,
+    });
+    
+    const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+    scene.add(particlesMesh);
+    
     // Mouse tracking for parallax
     const mouse = new THREE.Vector2();
     const handleMouseMove = (event: MouseEvent) => {
@@ -101,38 +92,56 @@ const ThreeCanvas = () => {
 
     // Animation loop
     const clock = new THREE.Clock();
-    const animate = () => {
+    const animate = (time: number) => {
       const elapsedTime = clock.getElapsedTime();
+      lenis.raf(time);
 
-      // Animate furniture
-      chair.rotation.y += 0.005;
-      chair.rotation.x += 0.003;
-      table.rotation.y -= 0.004;
-      shelf.rotation.z += 0.006;
-      shelf.rotation.y += 0.002;
+      const positions = particlesMesh.geometry.attributes.position.array as Float32Array;
+
+      for (let i = 0; i < particleCount; i++) {
+        const i3 = i * 3;
+        
+        // Move particles upward
+        positions[i3 + 1] += 0.01 + Math.sin(elapsedTime + i) * 0.005;
+
+        // Add some horizontal drift
+        positions[i3] += Math.sin(elapsedTime * 0.5 + i) * 0.002;
+        positions[i3+2] += Math.cos(elapsedTime * 0.5 + i) * 0.002;
+        
+
+        // Reset particles that go off-screen
+        if (positions[i3 + 1] > 10) {
+          positions[i3 + 1] = -10;
+          positions[i3] = (Math.random() - 0.5) * 15;
+          positions[i3+2] = (Math.random() - 0.5) * 10 - 5;
+        }
+      }
       
-      // Animate leaves
-      leaves.rotation.y = elapsedTime * 0.05;
+      particlesMesh.geometry.attributes.position.needsUpdate = true;
 
       // Parallax effect
-      camera.position.x += (mouse.x * 0.5 - camera.position.x) * 0.05;
-      camera.position.y += (mouse.y * 0.5 - camera.position.y) * 0.05;
+      const parallaxX = mouse.x * 0.5;
+      const parallaxY = -mouse.y * 0.5;
+      camera.position.x += (parallaxX - camera.position.x) * 0.05;
+      camera.position.y += (parallaxY - camera.position.y) * 0.05;
+      
       camera.lookAt(scene.position);
 
       renderer.render(scene, camera);
       requestAnimationFrame(animate);
     };
-    animate();
+    requestAnimationFrame(animate);
 
     // Cleanup
     return () => {
+      lenis.destroy();
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('resize', handleResize);
       currentMount.removeChild(renderer.domElement);
       
       // Dispose geometries and materials
       scene.traverse(object => {
-        if (object instanceof THREE.Mesh) {
+        if (object instanceof THREE.Mesh || object instanceof THREE.Points) {
           object.geometry.dispose();
           if (Array.isArray(object.material)) {
             object.material.forEach(material => material.dispose());
@@ -144,7 +153,7 @@ const ThreeCanvas = () => {
     };
   }, []);
 
-  return <div ref={mountRef} className="fixed top-0 left-0 w-full h-full -z-10" />;
+  return <div ref={mountRef} className="fixed top-0 left-0 w-full h-full -z-10 bg-gradient-to-b from-background via-primary/20 to-background" />;
 };
 
 export default ThreeCanvas;
