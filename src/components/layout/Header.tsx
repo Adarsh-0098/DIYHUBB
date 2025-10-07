@@ -4,9 +4,14 @@ import { Button } from '@/components/ui/button';
 import { Logo } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
+import { useUser } from '@/firebase';
+import { getAuth, signOut } from 'firebase/auth';
+import { useRouter } from 'next/navigation';
 
 const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -15,6 +20,12 @@ const Header = () => {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  const handleSignOut = async () => {
+    const auth = getAuth();
+    await signOut(auth);
+    router.push('/');
+  };
 
   return (
     <header
@@ -30,31 +41,47 @@ const Header = () => {
         </Link>
         <nav className="hidden items-center gap-6 md:flex">
           <Link
-            href="#about"
+            href="/#about"
             className="text-sm font-medium text-foreground/80 transition-colors hover:text-primary"
           >
             About
           </Link>
           <Link
-            href="#features"
+            href="/#features"
             className="text-sm font-medium text-foreground/80 transition-colors hover:text-primary"
           >
             Features
           </Link>
           <Link
-            href="#community"
+            href="/#community"
             className="text-sm font-medium text-foreground/80 transition-colors hover:text-primary"
           >
             Community
           </Link>
+          {user && (
+            <Link
+              href="/upload"
+              className="text-sm font-medium text-foreground/80 transition-colors hover:text-primary"
+            >
+              Upload
+            </Link>
+          )}
         </nav>
         <div className="flex items-center gap-2">
-          <Button variant="ghost" asChild>
-            <Link href="/login">Log In</Link>
-          </Button>
-          <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
-            <Link href="/signup">Sign Up</Link>
-          </Button>
+          {!isUserLoading && user ? (
+            <Button variant="ghost" onClick={handleSignOut}>
+              Log Out
+            </Button>
+          ) : !isUserLoading ? (
+            <>
+              <Button variant="ghost" asChild>
+                <Link href="/login">Log In</Link>
+              </Button>
+              <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
+                <Link href="/signup">Sign Up</Link>
+              </Button>
+            </>
+          ) : null}
         </div>
       </div>
     </header>
