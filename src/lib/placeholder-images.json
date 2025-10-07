@@ -1,3 +1,34 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "ai-analysis",
+      "description": "Abstract AI visualization",
+      "imageUrl": "https://picsum.photos/seed/ai/600/400",
+      "imageHint": "AI abstract"
+    },
+    {
+      "id": "diy-library",
+      "description": "A person working on a DIY project",
+      "imageUrl": "https://picsum.photos/seed/diy/600/400",
+      "imageHint": "DIY workshop"
+    },
+    {
+      "id": "ar-viz",
+      "description": "Phone showing AR furniture",
+      "imageUrl": "https://picsum.photos/seed/ar/600/400",
+      "imageHint": "AR phone"
+    },
+    {
+      "id": "community",
+      "description": "People collaborating",
+      "imageUrl": "https://images.unsplash.com/photo-1556761175-9c1bafe0f436?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxjb21tdW5pdHklMjBjb2xsYWJvcmF0aW9ufGVufDB8fHx8MTc1OTc4NDY4OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "community collaboration"
+    },
+    {
+      "id": "marketplace",
+      "description": "A stylish marketplace stall",
+      "imageUrl": "https://images.unsplash.com/photo-1533900298318-6b8da08a523e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxtYXJrZXQlMjBzdGFsbHxlbnwwfHx8fDE3NTk3MjU5NDN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "market stall"
+    }
+  ]
 }
