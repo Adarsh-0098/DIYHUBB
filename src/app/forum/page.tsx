@@ -17,6 +17,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import anime from 'animejs';
 import { examplePosts } from '@/lib/forum-posts';
 import Image from 'next/image';
+import { Label } from '@/components/ui/label';
 
 type ForumPost = {
   id: string;
