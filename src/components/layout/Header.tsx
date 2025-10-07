@@ -1,121 +1,132 @@
 'use client';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Logo } from '@/lib/icons';
-import { cn } from '@/lib/utils';
-import { useEffect, useState } from 'react';
-import { useUser } from '@/firebase';
-import { getAuth, signOut } from 'firebase/auth';
-import { useRouter } from 'next/navigation';
-import { Menu, X } from 'lucide-react';
+import {
+  Home,
+  Package,
+  PanelLeft,
+  Search,
+  Users,
+  Lightbulb,
+  ShoppingBag
+} from 'lucide-react'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import {
   Sheet,
   SheetContent,
   SheetTrigger,
-} from "@/components/ui/sheet";
+} from '@/components/ui/sheet'
+import { Input } from '@/components/ui/input'
+import { useUser } from '@/firebase';
+import { getAuth, signOut } from 'firebase/auth';
+import { useRouter } from 'next/navigation';
+import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
+import { Logo } from '@/lib/icons';
+
 
 const Header = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { user, isUserLoading } = useUser();
   const router = useRouter();
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   const handleSignOut = async () => {
     const auth = getAuth();
     await signOut(auth);
     router.push('/');
-    setIsMobileMenuOpen(false);
   };
-  
-  const closeMenu = () => setIsMobileMenuOpen(false);
-
-  const NavLinks = ({ isMobile = false }: { isMobile?: boolean }) => (
-    <>
-      <Link href="/#about" onClick={closeMenu} className={isMobile ? 'block py-2 text-lg' : "text-sm font-medium text-foreground/80 transition-colors hover:text-primary"}>About</Link>
-      <Link href="/#features" onClick={closeMenu} className={isMobile ? 'block py-2 text-lg' : "text-sm font-medium text-foreground/80 transition-colors hover:text-primary"}>Features</Link>
-      {user && <Link href="/dashboard" onClick={closeMenu} className={isMobile ? 'block py-2 text-lg' : "text-sm font-medium text-foreground/80 transition-colors hover:text-primary"}>Dashboard</Link>}
-    </>
-  );
 
   return (
-    <header
-      className={cn(
-        'fixed top-0 left-0 right-0 z-50 transition-all duration-300',
-        isScrolled ? 'bg-background/80 backdrop-blur-sm shadow-md' : 'bg-transparent'
-      )}
-    >
-      <div className="container mx-auto flex h-20 items-center justify-between px-4 md:px-6">
-        <Link href="/" className="flex items-center gap-2">
-          <Logo className="h-8 w-8 text-primary" />
-          <span className="font-headline text-2xl font-bold text-primary">ReFurnishAI</span>
-        </Link>
-        <nav className="hidden items-center gap-6 md:flex">
-          <NavLinks />
-        </nav>
-        <div className="hidden items-center gap-2 md:flex">
-          {!isUserLoading && user ? (
-            <Button variant="ghost" onClick={handleSignOut}>
-              Log Out
-            </Button>
-          ) : !isUserLoading ? (
-            <>
-              <Button variant="ghost" asChild>
-                <Link href="/login">Log In</Link>
-              </Button>
-              <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
-                <Link href="/signup">Sign Up</Link>
-              </Button>
-            </>
-          ) : null}
-        </div>
-        <div className="md:hidden">
-          <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
-            <SheetTrigger asChild>
-               <Button variant="ghost" size="icon">
-                <Menu />
-                <span className="sr-only">Open menu</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-[80%]">
-              <div className="flex flex-col h-full">
-                <div className="flex justify-between items-center py-4 border-b">
-                   <Link href="/" className="flex items-center gap-2" onClick={closeMenu}>
-                    <Logo className="h-8 w-8 text-primary" />
-                    <span className="font-headline text-2xl font-bold text-primary">ReFurnishAI</span>
-                  </Link>
-                </div>
-                <nav className="flex-grow flex flex-col items-center justify-center gap-6 text-center">
-                  <NavLinks isMobile={true} />
-                </nav>
-                 <div className="py-4 border-t">
-                    {!isUserLoading && user ? (
-                      <Button variant="ghost" onClick={handleSignOut} className="w-full">
-                        Log Out
-                      </Button>
-                    ) : !isUserLoading ? (
-                      <div className="flex flex-col gap-4">
-                        <Button variant="ghost" asChild className="w-full">
-                          <Link href="/login" onClick={closeMenu}>Log In</Link>
-                        </Button>
-                        <Button asChild className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
-                          <Link href="/signup" onClick={closeMenu}>Sign Up</Link>
-                        </Button>
-                      </div>
-                    ) : null}
-                  </div>
-              </div>
-            </SheetContent>
-          </Sheet>
-        </div>
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+      <Sheet>
+        <SheetTrigger asChild>
+          <Button size="icon" variant="outline" className="sm:hidden">
+            <PanelLeft className="h-5 w-5" />
+            <span className="sr-only">Toggle Menu</span>
+          </Button>
+        </SheetTrigger>
+        <SheetContent side="left" className="sm:max-w-xs">
+          <nav className="grid gap-6 text-lg font-medium">
+            <Link
+              href="#"
+              className="group flex h-10 w-10 shrink-0 items-center justify-center gap-2 rounded-full bg-primary text-lg font-semibold text-primary-foreground md:text-base"
+            >
+              <Logo className="h-5 w-5 transition-all group-hover:scale-110" />
+              <span className="sr-only">ReFurnishAI</span>
+            </Link>
+            <Link
+              href="/dashboard"
+              className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
+            >
+              <Home className="h-5 w-5" />
+              Dashboard
+            </Link>
+            <Link
+              href="/upload"
+              className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
+            >
+              <Lightbulb className="h-5 w-5" />
+              AI Ideas
+            </Link>
+            <Link
+              href="/gallery"
+              className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
+            >
+              <Users className="h-5 w-5" />
+              Gallery
+            </Link>
+            <Link
+              href="/marketplace"
+              className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
+            >
+              <ShoppingBag className="h-5 w-5" />
+              Marketplace
+            </Link>
+             <Link
+              href="/forum"
+              className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
+            >
+              <Package className="h-5 w-5" />
+              Forum
+            </Link>
+          </nav>
+        </SheetContent>
+      </Sheet>
+      <div className="relative ml-auto flex-1 md:grow-0">
+        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+        <Input
+          type="search"
+          placeholder="Search..."
+          className="w-full rounded-lg bg-background pl-8 md:w-[200px] lg:w-[320px]"
+        />
       </div>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="outline"
+            size="icon"
+            className="overflow-hidden rounded-full"
+          >
+            <Avatar>
+              <AvatarImage src={user?.photoURL || undefined} />
+              <AvatarFallback>{user?.displayName?.charAt(0) || user?.email?.charAt(0) || 'U'}</AvatarFallback>
+            </Avatar>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuLabel>{user?.displayName || user?.email}</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => router.push('/dashboard')}>Dashboard</DropdownMenuItem>
+          <DropdownMenuItem disabled>Settings</DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={handleSignOut}>Logout</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </header>
   );
 };

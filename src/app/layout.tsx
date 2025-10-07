@@ -1,10 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
-import Header from '@/components/layout/Header';
-import Footer from '@/components/layout/Footer';
-import SmoothScroll from '@/components/landing/SmoothScroll';
-import ThreeCanvas from '@/components/landing/ThreeCanvas';
 import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
@@ -29,14 +25,7 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased bg-background">
         <FirebaseClientProvider>
-          <ThreeCanvas />
-          <div className="relative z-10">
-            <SmoothScroll>
-              <Header />
-              <main>{children}</main>
-              <Footer />
-            </SmoothScroll>
-          </div>
+          {children}
           <Toaster />
         </FirebaseClientProvider>
       </body>
