@@ -3,19 +3,19 @@
     {
       "id": "ai-analysis",
       "description": "Abstract AI visualization",
-      "imageUrl": "https://picsum.photos/seed/ai/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1677756119517-756a188d2d94?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxBSSUyMGFic3RyYWN0fGVufDB8fHx8MTc1OTg2ODk3N3ww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "AI abstract"
     },
     {
       "id": "diy-library",
       "description": "A person working on a DIY project",
-      "imageUrl": "https://picsum.photos/seed/diy/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1455165814004-5423a3e948c3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxESVklMjB3b3Jrc2hvcHxlbnwwfHx8fDE3NTk4Njg5OTN8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "DIY workshop"
     },
     {
       "id": "ar-viz",
       "description": "Phone showing AR furniture",
-      "imageUrl": "https://picsum.photos/seed/ar/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1593393963484-dedce8683525?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxBUiUyMHBob25lfGVufDB8fHx8MTc1OTg2OTAwN3ww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "AR phone"
     },
     {
@@ -33,37 +33,37 @@
     {
       "id": "painted-chair",
       "description": "A brightly painted wooden chair.",
-      "imageUrl": "https://picsum.photos/seed/painted-chair/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1506898667547-42e22a46e125?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwYWludGVkJTIwY2hhaXJ8ZW58MHx8fHwxNzYzNTI1NzYxfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "painted chair"
     },
     {
       "id": "pallet-coffee-table",
       "description": "A coffee table made from wooden pallets.",
-      "imageUrl": "https://picsum.photos/seed/pallet-table/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1594026112274-93644e5c0576?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwYWxsZXQlMjB0YWJsZXxlbnwwfHx8fDE3NjM1MjU3OTN8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "pallet table"
     },
     {
       "id": "suitcase-chair",
       "description": "A vintage suitcase turned into a unique chair.",
-      "imageUrl": "https://picsum.photos/seed/suitcase-chair/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1588820488522-15971434a69d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzdWl0Y2FzZSUyMGNoYWlyfGVufDB8fHx8MTc2MzUyNTgyMXww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "suitcase chair"
     },
     {
       "id": "bookshelf-table",
       "description": "An old bookshelf turned into a console table.",
-      "imageUrl": "https://picsum.photos/seed/bookshelf-table/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1592183333496-02e42a99b4d4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxib29rc2hlbGYlMjB0YWJsZXxlbnwwfHx8fDE3NjM1MjU4NDB8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "bookshelf table"
     },
     {
       "id": "denim-sofa",
       "description": "A sofa reupholstered with recycled denim.",
-      "imageUrl": "https://picsum.photos/seed/denim-sofa/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxkZW5pbSUyMHNvZmF8ZW58MHx8fHwxNzYzNTI1ODU2fDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "denim sofa"
     },
     {
       "id": "ladder-bookshelf",
       "description": "An old wooden ladder converted into a bookshelf.",
-      "imageUrl": "https://picsum.photos/seed/ladder-shelf/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1495434003599-73b35f923b7e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxsYWRkZXIlMjBib29rc2hlbGZ8ZW58MHx8fHwxNzYzNTI1ODcxfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "ladder bookshelf"
     }
   ]
