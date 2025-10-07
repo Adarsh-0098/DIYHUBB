@@ -42,11 +42,11 @@ const ResultsDisplay = ({ result }: ResultsDisplayProps) => {
             <CardContent>
               <Accordion type="single" collapsible>
                 <AccordionItem value={`item-${index}`}>
-                  <AccordionTrigger asChild>
-                     <Button variant="outline">
-                        View Steps
-                        <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
-                     </Button>
+                  <AccordionTrigger>
+                    <Button variant="outline">
+                      View Steps
+                      <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                    </Button>
                   </AccordionTrigger>
                   <AccordionContent className="pt-4">
                     <ul className="space-y-3">
