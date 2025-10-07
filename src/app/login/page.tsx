@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Button } from "@/components/ui/button"
@@ -21,6 +22,7 @@ import { initiateEmailSignIn } from "@/firebase/non-blocking-login";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Loader2 } from "lucide-react";
+import ThreeCanvas from "@/components/landing/ThreeCanvas";
 
 const formSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email." }),
@@ -60,7 +62,9 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-transparent p-4">
+    <>
+    <ThreeCanvas />
+    <div className="relative z-10 flex min-h-screen items-center justify-center bg-transparent p-4">
       <Card className="w-full max-w-sm bg-card/80 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-2xl font-headline">Login</CardTitle>
@@ -113,5 +117,6 @@ export default function LoginPage() {
         </Form>
       </Card>
     </div>
+    </>
   )
 }

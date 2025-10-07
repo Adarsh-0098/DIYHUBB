@@ -1,3 +1,4 @@
+
 'use client';
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
@@ -21,6 +22,7 @@ import { useEffect } from "react";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { doc } from "firebase/firestore";
 import { Loader2 } from "lucide-react";
+import ThreeCanvas from "@/components/landing/ThreeCanvas";
 
 const formSchema = z.object({
   firstName: z.string().min(1, { message: "First name is required" }),
@@ -86,7 +88,9 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-transparent p-4">
+    <>
+    <ThreeCanvas />
+    <div className="relative z-10 flex min-h-screen items-center justify-center bg-transparent p-4">
       <Card className="w-full max-w-sm bg-card/80 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-2xl font-headline">Sign Up</CardTitle>
@@ -165,5 +169,6 @@ export default function SignupPage() {
         </div>
       </Card>
     </div>
+    </>
   )
 }
