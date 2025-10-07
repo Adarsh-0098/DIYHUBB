@@ -60,11 +60,11 @@ const Header = () => {
               Gallery
             </Link>
           <Link
-            href="/#community"
-            className="text-sm font-medium text-foreground/80 transition-colors hover:text-primary"
-          >
-            Community
-          </Link>
+              href="/forum"
+              className="text-sm font-medium text-foreground/80 transition-colors hover:text-primary"
+            >
+              Forum
+            </Link>
           {user && (
             <Link
               href="/upload"
@@ -96,3 +96,5 @@ const Header = () => {
 };
 
 export default Header;
+
+    

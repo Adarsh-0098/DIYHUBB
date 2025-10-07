@@ -93,6 +93,35 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["title", "description", "difficulty", "materials", "steps", "imageUrl", "authorId", "createdAt"]
+    },
+    "ForumPost": {
+      "title": "ForumPost",
+      "type": "object",
+      "description": "Represents a single post in the community forum.",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "likes": { "type": "number", "description": "The number of likes a post has received." }
+      },
+      "required": ["title", "content", "authorId", "authorName", "createdAt"]
+    },
+    "ForumComment": {
+      "title": "ForumComment",
+      "type": "object",
+      "description": "Represents a single comment on a forum post.",
+      "properties": {
+        "id": { "type": "string" },
+        "content": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "postId": { "type": "string" }
+      },
+      "required": ["content", "authorId", "authorName", "createdAt", "postId"]
     }
   },
   "auth": {
@@ -150,10 +179,43 @@
                 }
             ]
         }
+      },
+       {
+        "path": "/forum-posts/{postId}",
+        "definition": {
+          "entityName": "ForumPost",
+          "schema": { "$ref": "#/backend/entities/ForumPost" },
+          "description": "Stores community forum posts. Publicly readable, but only the author can create, update, or delete. Likes can be updated by any authenticated user.",
+          "params": [
+            {
+              "name": "postId",
+              "description": "The unique identifier of the forum post."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/forum-posts/{postId}/comments/{commentId}",
+        "definition": {
+          "entityName": "ForumComment",
+          "schema": { "$ref": "#/backend/entities/ForumComment" },
+          "description": "Stores comments for a specific forum post. Publicly readable, but only the author of a comment can update or delete it.",
+          "params": [
+            {
+              "name": "postId",
+              "description": "The unique identifier of the parent forum post."
+            },
+            {
+              "name": "commentId",
+              "description": "The unique identifier of the comment."
+            }
+          ]
+        }
       }
     ],
-    "reasoning": "This Firestore data structure is designed to support the ReFurnishAI platform, focusing on user accounts and their association with upcycling projects. It emphasizes security, scalability, and maintainability. A public 'projects' collection is added to store DIY tutorials, which are readable by all users. A 'user-projects' collection is added for community submissions."
+    "reasoning": "This Firestore data structure is designed to support the ReFurnishAI platform, focusing on user accounts, upcycling projects, and a new community forum. It emphasizes security, scalability, and maintainability. A 'forum-posts' collection and a nested 'comments' subcollection are added to support the community forum feature."
   }
 }
+    
 
     
