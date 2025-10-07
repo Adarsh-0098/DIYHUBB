@@ -1,9 +1,9 @@
 'use client';
 import type { AnalyzeUploadedFurnitureOutput } from '@/ai/flows/analyze-uploaded-furniture';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { CheckCircle } from 'lucide-react';
+import { CheckCircle, ChevronDown } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import anime from 'animejs';
 
@@ -43,7 +43,10 @@ const ResultsDisplay = ({ result }: ResultsDisplayProps) => {
               <Accordion type="single" collapsible>
                 <AccordionItem value={`item-${index}`}>
                   <AccordionTrigger asChild>
-                     <Button variant="outline">View Steps</Button>
+                     <Button variant="outline">
+                        View Steps
+                        <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                     </Button>
                   </AccordionTrigger>
                   <AccordionContent className="pt-4">
                     <ul className="space-y-3">
