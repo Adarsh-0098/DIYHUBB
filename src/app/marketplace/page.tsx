@@ -351,7 +351,7 @@ function ListItemDialog({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChang
                     </Select>
                 </div>
               </div>
-              <div><Label htmlFor="location">Location</Label><Input id="location" name="location" placeholder="e.g. Brooklyn, NY" required /></div>
+              <div><Label htmlFor="location">Location</Label><Input id="location" name="location" placeholder="e.g. Mumbai, MH" required /></div>
               <div><Label htmlFor="image">Item Image</Label><Input id="image" name="image" type="file" accept="image/*" onChange={handleImageChange} required /></div>
               {imagePreview && (
                 <div className="mt-4 border rounded-md p-2 flex justify-center">
