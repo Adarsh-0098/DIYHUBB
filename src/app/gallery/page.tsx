@@ -68,7 +68,7 @@ export default function GalleryPage() {
       combined.push(...formattedUserProjects);
     }
     return combined;
-  }, [initialProjects, userProjects]);
+  }, [userProjects]);
 
   useEffect(() => {
     let result = allProjects;
@@ -277,10 +277,31 @@ export default function GalleryPage() {
   );
 }
 
+function fileToDataUri(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      resolve(reader.result as string);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
 function ShareProjectDialog({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (isOpen: boolean) => void; }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
   const firestore = useFirestore();
   const { user } = useUser();
+
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      fileToDataUri(file).then(setImagePreview);
+    } else {
+      setImagePreview(null);
+    }
+  };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -293,9 +314,21 @@ function ShareProjectDialog({ isOpen, onOpenChange }: { isOpen: boolean; onOpenC
       setIsSubmitting(false);
       return;
     }
-    
-    // For now, using a placeholder image logic. Image upload would require backend logic.
-    const randomImageId = Math.random().toString(36).substring(7);
+
+    const imageFile = formData.get('image') as File;
+    let imageUrl = `https://picsum.photos/seed/${Math.random()}/600/400`; // Default placeholder
+    if (imageFile && imageFile.size > 0) {
+      try {
+        imageUrl = await fileToDataUri(imageFile);
+      } catch (error) {
+        console.error("Error converting image to data URI: ", error);
+        alert("Failed to process image. Please try another one.");
+        setIsSubmitting(false);
+        return;
+      }
+    } else if (imagePreview) {
+        imageUrl = imagePreview;
+    }
     
     try {
         const docData = {
@@ -304,7 +337,7 @@ function ShareProjectDialog({ isOpen, onOpenChange }: { isOpen: boolean; onOpenC
             difficulty: data.difficulty as 'Beginner' | 'Intermediate' | 'Advanced',
             materials: (data.materials as string).split(',').map(m => m.trim()),
             steps: (data.steps as string).split('\n').map(s => s.trim()).filter(s => s),
-            imageUrl: `https://picsum.photos/seed/${randomImageId}/600/400`,
+            imageUrl: imageUrl,
             imageHint: 'user project',
             authorId: user.uid,
             authorName: user.displayName || 'Anonymous',
@@ -312,6 +345,7 @@ function ShareProjectDialog({ isOpen, onOpenChange }: { isOpen: boolean; onOpenC
         };
       await addDoc(collection(firestore, 'user-projects'), docData);
       onOpenChange(false);
+      setImagePreview(null);
     } catch (error) {
       console.error("Error adding document: ", error);
       alert("Failed to submit project. Please try again.");
@@ -321,7 +355,7 @@ function ShareProjectDialog({ isOpen, onOpenChange }: { isOpen: boolean; onOpenC
   };
 
   return (
-     <Dialog open={isOpen} onOpenChange={onOpenChange}>
+     <Dialog open={isOpen} onOpenChange={(open) => { onOpenChange(open); if (!open) setImagePreview(null); }}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="font-headline text-2xl text-primary">Share Your Creation</DialogTitle>
@@ -359,7 +393,15 @@ function ShareProjectDialog({ isOpen, onOpenChange }: { isOpen: boolean; onOpenC
                 <Label htmlFor="steps">Steps (one per line)</Label>
                 <Textarea id="steps" name="steps" rows={8} placeholder="1. Sand the surface&#10;2. Apply primer" required />
               </div>
-              {/* Image upload would be here */}
+              <div>
+                <Label htmlFor="image">Project Image</Label>
+                <Input id="image" name="image" type="file" accept="image/*" onChange={handleImageChange} />
+              </div>
+              {imagePreview && (
+                <div className="border rounded-md p-2">
+                    <Image src={imagePreview} alt="Project preview" width={200} height={200} className="rounded-md object-contain mx-auto" />
+                </div>
+              )}
             </div>
           </ScrollArea>
           <DialogFooter className="mt-4">
