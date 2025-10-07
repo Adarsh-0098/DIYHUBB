@@ -1,59 +1,62 @@
+'use client';
 import type { AnalyzeUploadedFurnitureOutput } from '@/ai/flows/analyze-uploaded-furniture';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Wrench, DollarSign, BarChart3, Palette } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { CheckCircle } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import anime from 'animejs';
 
 type ResultsDisplayProps = {
   result: AnalyzeUploadedFurnitureOutput;
 };
 
-const DifficultyBadge = ({ difficulty }: { difficulty: 'easy' | 'medium' | 'hard' }) => {
-  const variant = {
-    easy: 'default',
-    medium: 'secondary',
-    hard: 'destructive',
-  }[difficulty];
-
-  return <Badge variant={variant as any}>{difficulty}</Badge>;
-};
-
 const ResultsDisplay = ({ result }: ResultsDisplayProps) => {
+  const resultsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (resultsRef.current) {
+      anime({
+        targets: resultsRef.current.querySelectorAll('.result-card'),
+        translateY: [50, 0],
+        opacity: [0, 1],
+        delay: anime.stagger(150),
+        duration: 800,
+        easing: 'easeOutExpo',
+      });
+    }
+  }, [result]);
+
   return (
-    <div className="mt-12">
+    <div ref={resultsRef} className="mt-12">
       <h2 className="text-center font-headline text-3xl font-bold text-primary mb-8">
         Your Upcycling Blueprints
       </h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="space-y-6">
         {result.recommendations.map((rec, index) => (
-          <Card key={index} className="flex flex-col shadow-md hover:shadow-xl transition-shadow">
+          <Card key={index} className="result-card bg-card/80 backdrop-blur-sm shadow-md hover:shadow-xl transition-shadow opacity-0">
             <CardHeader>
               <CardTitle className="font-headline text-xl">{rec.idea}</CardTitle>
+              <CardDescription>{rec.description}</CardDescription>
             </CardHeader>
-            <CardContent className="flex-grow space-y-4">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Palette className="h-4 w-4 text-primary" />
-                <span>Style: <span className="font-semibold text-foreground">{rec.style}</span></span>
-              </div>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <BarChart3 className="h-4 w-4 text-primary" />
-                <span>Difficulty:</span>
-                <DifficultyBadge difficulty={rec.difficulty} />
-              </div>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <DollarSign className="h-4 w-4 text-primary" />
-                <span>Est. Cost: <span className="font-semibold text-foreground">{rec.estimatedCost}</span></span>
-              </div>
-              <div>
-                <h4 className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-                  <Wrench className="h-4 w-4 text-primary" />
-                  <span>Tools Needed:</span>
-                </h4>
-                <div className="flex flex-wrap gap-2">
-                  {rec.toolsNeeded.map((tool, i) => (
-                    <Badge key={i} variant="outline">{tool}</Badge>
-                  ))}
-                </div>
-              </div>
+            <CardContent>
+              <Accordion type="single" collapsible>
+                <AccordionItem value={`item-${index}`}>
+                  <AccordionTrigger asChild>
+                     <Button variant="outline">View Steps</Button>
+                  </AccordionTrigger>
+                  <AccordionContent className="pt-4">
+                    <ul className="space-y-3">
+                      {rec.steps.map((step, i) => (
+                        <li key={i} className="flex items-start gap-3">
+                          <CheckCircle className="h-5 w-5 text-green-500 mt-1 flex-shrink-0" />
+                          <span>{step}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
             </CardContent>
           </Card>
         ))}
