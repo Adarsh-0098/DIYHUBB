@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 const DemoSection = () => {
   return (
-    <section id="demo" className="py-20 md:py-32">
+    <section id="demo" className="py-20 md:py-32 bg-background/90 backdrop-blur-sm">
       <div className="container mx-auto px-4 md:px-6">
         <div className="grid md:grid-cols-2 gap-12 items-center">
           <div className="text-center md:text-left">

@@ -9,7 +9,7 @@ export default function Home() {
   return (
     <>
       <HeroSection />
-      <div className="bg-background/90 backdrop-blur-sm">
+      <div className="bg-transparent">
         <AboutSection />
         <FeaturesSection />
         <DemoSection />

@@ -76,14 +76,7 @@
     @apply border-border;
   }
   body {
-    @apply text-foreground;
-    background: linear-gradient(
-      180deg,
-      hsl(105 27% 39% / 0.5),
-      hsl(60 56% 91% / 0.5),
-      hsl(0 0% 100% / 0.5)
-    );
-    background-color: hsl(var(--background));
+    @apply bg-background text-foreground;
   }
 }
 
