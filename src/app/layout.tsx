@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase';
+import Chatbot from '@/components/chatbot/Chatbot';
 
 export const metadata: Metadata = {
   title: 'ReFurnishAI – AI-Powered Upcycling Platform',
@@ -26,6 +27,7 @@ export default function RootLayout({
       <body className="font-body antialiased bg-background">
         <FirebaseClientProvider>
           {children}
+          <Chatbot />
           <Toaster />
         </FirebaseClientProvider>
       </body>

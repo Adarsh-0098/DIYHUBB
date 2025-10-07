@@ -1,6 +1,7 @@
 'use server';
 
 import { analyzeUploadedFurniture, type AnalyzeUploadedFurnitureOutput } from '@/ai/flows/analyze-uploaded-furniture';
+import { chat } from '@/ai/flows/chatbot';
 import { z } from 'zod';
 
 const formSchema = z.object({
@@ -46,4 +47,17 @@ export async function runAnalysis(
     console.error('AI analysis failed:', e);
     return { success: false, error: e.message || 'An unexpected error occurred during analysis.' };
   }
+}
+
+export async function runChat(message: string) {
+    if (!message) {
+        return { error: 'Message cannot be empty.' };
+    }
+    try {
+        const result = await chat({ message });
+        return { response: result.response };
+    } catch (e: any) {
+        console.error('Chatbot failed:', e);
+        return { error: e.message || 'An unexpected error occurred.' };
+    }
 }
