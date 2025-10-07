@@ -32,38 +32,38 @@
     },
     {
       "id": "painted-chair",
-      "description": "A brightly painted wooden chair.",
-      "imageUrl": "https://images.unsplash.com/photo-1506898667547-42e22a46e125?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwYWludGVkJTIwY2hhaXJ8ZW58MHx8fHwxNzYzNTI1NzYxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "description": "A brightly painted wooden chair in a stylish room.",
+      "imageUrl": "https://images.unsplash.com/photo-1506898667547-42e22a46e125?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
       "imageHint": "painted chair"
     },
     {
       "id": "pallet-coffee-table",
-      "description": "A coffee table made from wooden pallets.",
-      "imageUrl": "https://images.unsplash.com/photo-1594026112274-93644e5c0576?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwYWxsZXQlMjB0YWJsZXxlbnwwfHx8fDE3NjM1MjU3OTN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "description": "A rustic coffee table made from wooden pallets in a cozy living room.",
+      "imageUrl": "https://images.unsplash.com/photo-1594026112274-93644e5c0576?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
       "imageHint": "pallet table"
     },
     {
       "id": "suitcase-chair",
-      "description": "A vintage suitcase turned into a unique chair.",
-      "imageUrl": "https://images.unsplash.com/photo-1588820488522-15971434a69d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzdWl0Y2FzZSUyMGNoYWlyfGVufDB8fHx8MTc2MzUyNTgyMXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "description": "A unique chair made from a vintage suitcase, standing in a well-lit room.",
+      "imageUrl": "https://images.unsplash.com/photo-1588820488522-15971434a69d?q=80&w=1932&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
       "imageHint": "suitcase chair"
     },
     {
       "id": "bookshelf-table",
-      "description": "An old bookshelf turned into a console table.",
-      "imageUrl": "https://images.unsplash.com/photo-1592183333496-02e42a99b4d4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxib29rc2hlbGYlMjB0YWJsZXxlbnwwfHx8fDE3NjM1MjU4NDB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "description": "A repurposed bookshelf serving as a console table, decorated with books and plants.",
+      "imageUrl": "https://images.unsplash.com/photo-1592183333496-02e42a99b4d4?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
       "imageHint": "bookshelf table"
     },
     {
       "id": "denim-sofa",
-      "description": "A sofa reupholstered with recycled denim.",
-      "imageUrl": "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxkZW5pbSUyMHNvZmF8ZW58MHx8fHwxNzYzNTI1ODU2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "description": "A modern sofa reupholstered with stylish recycled denim.",
+      "imageUrl": "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
       "imageHint": "denim sofa"
     },
     {
       "id": "ladder-bookshelf",
-      "description": "An old wooden ladder converted into a bookshelf.",
-      "imageUrl": "https://images.unsplash.com/photo-1495434003599-73b35f923b7e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxsYWRkZXIlMjBib29rc2hlbGZ8ZW58MHx8fHwxNzYzNTI1ODcxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "description": "A rustic wooden ladder repurposed as a chic, minimalist bookshelf.",
+      "imageUrl": "https://images.unsplash.com/photo-1495434003599-73b35f923b7e?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
       "imageHint": "ladder bookshelf"
     }
   ]
