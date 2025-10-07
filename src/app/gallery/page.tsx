@@ -1,7 +1,6 @@
-
 'use client';
 import { useState, useEffect, useRef } from 'react';
-import { projects, type Project } from '@/lib/projects';
+import { projects as initialProjects, type Project } from '@/lib/projects';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -25,19 +24,54 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { CheckCircle, Search, ShoppingCart } from 'lucide-react';
+import { CheckCircle, Search, ShoppingCart, PlusCircle, Loader2 } from 'lucide-react';
+import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { useCollection } from '@/firebase/firestore/use-collection';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 
-const allMaterials = Array.from(new Set(projects.flatMap(p => p.materials)));
+const allMaterials = Array.from(new Set(initialProjects.flatMap(p => p.materials)));
 
 export default function GalleryPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedMaterial, setSelectedMaterial] = useState('all');
-  const [filteredProjects, setFilteredProjects] = useState<Project[]>(projects);
+  const [filteredProjects, setFilteredProjects] = useState<Project[]>(initialProjects);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [isShareDialogOpen, setIsShareDialogOpen] = useState(false);
   const galleryRef = useRef(null);
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const userProjectsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'user-projects');
+  }, [firestore]);
+  
+  const { data: userProjects, isLoading: userProjectsLoading } = useCollection<Project>(userProjectsQuery);
+
+  const allProjects = useMemoFirebase(() => {
+    const combined = [...initialProjects];
+    if (userProjects) {
+        const formattedUserProjects = userProjects.map(p => ({
+            ...p,
+            // ensure all fields are present
+            id: p.id,
+            title: p.title || 'Untitled',
+            description: p.description || '',
+            difficulty: p.difficulty || 'Beginner',
+            materials: p.materials || [],
+            imageUrl: p.imageUrl || `https://picsum.photos/seed/${p.id}/600/400`,
+            imageHint: p.imageHint || 'user project',
+            steps: p.steps || [],
+        }));
+      combined.push(...formattedUserProjects);
+    }
+    return combined;
+  }, [initialProjects, userProjects]);
 
   useEffect(() => {
-    let result = projects;
+    let result = allProjects;
 
     if (searchTerm) {
       result = result.filter(p => p.title.toLowerCase().includes(searchTerm.toLowerCase()));
@@ -48,7 +82,7 @@ export default function GalleryPage() {
     }
 
     setFilteredProjects(result);
-  }, [searchTerm, selectedMaterial]);
+  }, [searchTerm, selectedMaterial, allProjects]);
   
   const handleCardMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
     anime({
@@ -73,6 +107,16 @@ export default function GalleryPage() {
   const handleViewTutorial = (project: Project) => {
     setSelectedProject(project);
   };
+  
+  const openShareDialog = () => {
+    if (user) {
+      setIsShareDialogOpen(true);
+    } else {
+      // Optionally, prompt to login
+      alert("Please log in to share your project.");
+    }
+  };
+
 
   return (
     <div className="container mx-auto px-4 md:px-6 py-12 pt-28">
@@ -105,6 +149,10 @@ export default function GalleryPage() {
                 ))}
             </SelectContent>
         </Select>
+         <Button onClick={openShareDialog} className="flex-shrink-0">
+          <PlusCircle className="mr-2 h-5 w-5" />
+          Share Your Project
+        </Button>
       </div>
 
       <AnimatePresence>
@@ -161,7 +209,13 @@ export default function GalleryPage() {
           ))}
         </motion.div>
       </AnimatePresence>
-       {filteredProjects.length === 0 && (
+       {userProjectsLoading && (
+        <div className="text-center col-span-full py-16">
+            <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
+            <p className="text-muted-foreground mt-4">Loading community projects...</p>
+        </div>
+       )}
+       {filteredProjects.length === 0 && !userProjectsLoading && (
           <div className="text-center col-span-full py-16">
             <p className="text-muted-foreground text-lg">No projects found. Try a different search or filter.</p>
           </div>
@@ -179,7 +233,7 @@ export default function GalleryPage() {
                     <Image
                         src={selectedProject.imageUrl}
                         alt={selectedProject.title}
-                        layout="fill"
+                        fill
                         objectFit="cover"
                         data-ai-hint={selectedProject.imageHint}
                     />
@@ -217,6 +271,107 @@ export default function GalleryPage() {
           </DialogContent>
         </Dialog>
       )}
+
+      <ShareProjectDialog isOpen={isShareDialogOpen} onOpenChange={setIsShareDialogOpen} />
     </div>
   );
 }
+
+function ShareProjectDialog({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (isOpen: boolean) => void; }) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const firestore = useFirestore();
+  const { user } = useUser();
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setIsSubmitting(true);
+    const formData = new FormData(event.currentTarget);
+    const data = Object.fromEntries(formData.entries());
+
+    if (!user || !firestore) {
+      alert("You must be logged in to share a project.");
+      setIsSubmitting(false);
+      return;
+    }
+    
+    // For now, using a placeholder image logic. Image upload would require backend logic.
+    const randomImageId = Math.random().toString(36).substring(7);
+    
+    try {
+        const docData = {
+            title: data.title as string,
+            description: data.description as string,
+            difficulty: data.difficulty as 'Beginner' | 'Intermediate' | 'Advanced',
+            materials: (data.materials as string).split(',').map(m => m.trim()),
+            steps: (data.steps as string).split('\n').map(s => s.trim()).filter(s => s),
+            imageUrl: `https://picsum.photos/seed/${randomImageId}/600/400`,
+            imageHint: 'user project',
+            authorId: user.uid,
+            authorName: user.displayName || 'Anonymous',
+            createdAt: serverTimestamp(),
+        };
+      await addDoc(collection(firestore, 'user-projects'), docData);
+      onOpenChange(false);
+    } catch (error) {
+      console.error("Error adding document: ", error);
+      alert("Failed to submit project. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+     <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle className="font-headline text-2xl text-primary">Share Your Creation</DialogTitle>
+          <DialogDescription>Fill out the details below to add your project to the gallery.</DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleSubmit}>
+          <ScrollArea className="max-h-[60vh] pr-6">
+            <div className="space-y-4 py-4">
+              <div>
+                <Label htmlFor="title">Project Title</Label>
+                <Input id="title" name="title" required />
+              </div>
+              <div>
+                <Label htmlFor="description">Description</Label>
+                <Textarea id="description" name="description" required />
+              </div>
+               <div>
+                <Label htmlFor="difficulty">Difficulty</Label>
+                 <Select name="difficulty" defaultValue="Beginner">
+                    <SelectTrigger>
+                        <SelectValue placeholder="Select a difficulty" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="Beginner">Beginner</SelectItem>
+                        <SelectItem value="Intermediate">Intermediate</SelectItem>
+                        <SelectItem value="Advanced">Advanced</SelectItem>
+                    </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="materials">Materials (comma-separated)</Label>
+                <Input id="materials" name="materials" placeholder="e.g. Wood, Paint, Fabric" required />
+              </div>
+               <div>
+                <Label htmlFor="steps">Steps (one per line)</Label>
+                <Textarea id="steps" name="steps" rows={8} placeholder="1. Sand the surface&#10;2. Apply primer" required />
+              </div>
+              {/* Image upload would be here */}
+            </div>
+          </ScrollArea>
+          <DialogFooter className="mt-4">
+            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Submit Project
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+    

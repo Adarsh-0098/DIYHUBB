@@ -75,6 +75,24 @@
         }
       },
       "required": ["id", "title", "description", "difficulty", "materials", "imageUrl", "steps"]
+    },
+    "UserProject": {
+      "title": "UserProject",
+      "type": "object",
+      "description": "Represents a user-submitted upcycling project.",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "difficulty": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced"] },
+        "materials": { "type": "array", "items": { "type": "string" } },
+        "steps": { "type": "array", "items": { "type": "string" } },
+        "imageUrl": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "difficulty", "materials", "steps", "imageUrl", "authorId", "createdAt"]
     }
   },
   "auth": {
@@ -116,8 +134,26 @@
                 }
             ]
         }
+      },
+      {
+        "path": "/user-projects/{userProjectId}",
+        "definition": {
+            "entityName": "UserProject",
+            "schema": {
+                "$ref": "#/backend/entities/UserProject"
+            },
+            "description": "Stores user-submitted upcycling projects. Publicly readable, but only the author can create, update, or delete.",
+            "params": [
+                {
+                    "name": "userProjectId",
+                    "description": "The unique identifier of the user-submitted project."
+                }
+            ]
+        }
       }
     ],
-    "reasoning": "This Firestore data structure is designed to support the ReFurnishAI platform, focusing on user accounts and their association with upcycling projects. It emphasizes security, scalability, and maintainability. A public 'projects' collection is added to store DIY tutorials, which are readable by all users."
+    "reasoning": "This Firestore data structure is designed to support the ReFurnishAI platform, focusing on user accounts and their association with upcycling projects. It emphasizes security, scalability, and maintainability. A public 'projects' collection is added to store DIY tutorials, which are readable by all users. A 'user-projects' collection is added for community submissions."
   }
 }
+
+    
