@@ -4,6 +4,7 @@ import { Toaster } from '@/components/ui/toaster';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import SmoothScroll from '@/components/landing/SmoothScroll';
+import ThreeCanvas from '@/components/landing/ThreeCanvas';
 
 export const metadata: Metadata = {
   title: 'ReFurnishAI – AI-Powered Upcycling Platform',
@@ -26,11 +27,14 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased">
-        <SmoothScroll>
-          <Header />
-          <main>{children}</main>
-          <Footer />
-        </SmoothScroll>
+        <ThreeCanvas />
+        <div className="relative z-10">
+          <SmoothScroll>
+            <Header />
+            <main>{children}</main>
+            <Footer />
+          </SmoothScroll>
+        </div>
         <Toaster />
       </body>
     </html>
