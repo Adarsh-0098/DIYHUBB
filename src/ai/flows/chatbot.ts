@@ -1,6 +1,6 @@
 'use server';
 /**
- * @fileOverview A simple chatbot flow for the ReFurnishAI platform.
+ * @fileOverview A simple chatbot flow for the DIYHUB platform.
  *
  * - chat - A function that handles the chatbot conversation.
  * - ChatInput - The input type for the chat function.
@@ -28,7 +28,7 @@ const prompt = ai.definePrompt({
   name: 'chatbotPrompt',
   input: { schema: ChatInputSchema },
   output: { schema: ChatOutputSchema },
-  prompt: `You are a friendly and helpful assistant for ReFurnishAI, a platform for upcycling furniture.
+  prompt: `You are a friendly and helpful assistant for DIYHUB, a platform for upcycling furniture.
   Your goal is to answer user questions about the platform, upcycling, DIY projects, and sustainability.
   Keep your answers concise and encouraging.
 

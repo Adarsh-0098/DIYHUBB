@@ -23,7 +23,7 @@ const Chatbot = () => {
   useEffect(() => {
     if (isOpen && messages.length === 0) {
       setMessages([{
-        text: "Hello! I'm your ReFurnishAI assistant. How can I help you with your upcycling journey today?",
+        text: "Hello! I'm your DIYHUB assistant. How can I help you with your upcycling journey today?",
         sender: 'bot'
       }]);
     }
@@ -75,7 +75,7 @@ const Chatbot = () => {
           >
             <header className="flex items-center justify-between p-4 border-b">
               <h3 className="font-headline text-lg font-semibold text-primary flex items-center gap-2">
-                <Bot /> ReFurnishAI Assistant
+                <Bot /> DIYHUB Assistant
               </h3>
               <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)}>
                 <X className="h-5 w-5" />

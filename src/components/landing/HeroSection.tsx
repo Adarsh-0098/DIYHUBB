@@ -44,7 +44,7 @@ const HeroSection = () => {
           className="font-headline text-5xl font-bold tracking-tight text-white drop-shadow-2xl md:text-7xl lg:text-8xl"
           style={{ opacity: 0 }}
         >
-          ReFurnishAI
+          DIYHUB
         </h1>
         <p
           ref={subtitleRef}

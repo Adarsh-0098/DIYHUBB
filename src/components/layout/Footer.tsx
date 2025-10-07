@@ -11,7 +11,7 @@ const Footer = () => {
           <div className="flex flex-col gap-4">
             <Link href="/" className="flex items-center gap-2">
               <Logo className="h-8 w-8 text-primary" />
-              <span className="font-headline text-2xl font-bold text-primary">ReFurnishAI</span>
+              <span className="font-headline text-2xl font-bold text-primary">DIYHUB</span>
             </Link>
             <p className="max-w-xs text-sm text-muted-foreground">
               AI-Powered Upcycling Platform for Sustainable Furniture Transformation.
@@ -76,7 +76,7 @@ const Footer = () => {
           </div>
         </div>
         <div className="mt-8 border-t pt-6 text-center text-sm text-muted-foreground">
-          © {new Date().getFullYear()} ReFurnishAI. All rights reserved.
+          © {new Date().getFullYear()} DIYHUB. All rights reserved.
         </div>
       </div>
     </footer>

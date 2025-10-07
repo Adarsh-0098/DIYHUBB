@@ -5,7 +5,7 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "UserAccount",
       "type": "object",
-      "description": "Represents a user account within the ReFurnishAI platform. Stores basic user information and preferences.",
+      "description": "Represents a user account within the DIYHUB platform. Stores basic user information and preferences.",
       "properties": {
         "id": { "type": "string", "description": "Unique identifier for the user account." },
         "email": { "type": "string", "description": "User's email address.", "format": "email" },
@@ -104,6 +104,6 @@
         "definition": { "entityName": "SellerProfile", "schema": { "$ref": "#/backend/entities/SellerProfile" }, "description": "Stores public profiles for sellers. Publicly readable, but only the seller can edit their own profile." }
       }
     ],
-    "reasoning": "This Firestore data structure is designed to support the ReFurnishAI platform, including user accounts, projects, a community forum, and a new marketplace. It adds collections for 'listings' and 'sellers' to support the e-commerce functionality, ensuring proper data separation and security."
+    "reasoning": "This Firestore data structure is designed to support the DIYHUB platform, including user accounts, projects, a community forum, and a new marketplace. It adds collections for 'listings' and 'sellers' to support the e-commerce functionality, ensuring proper data separation and security."
   }
 }

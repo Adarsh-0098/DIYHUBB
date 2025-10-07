@@ -55,7 +55,7 @@ const LandingHeader = () => {
       <div className="container mx-auto flex h-20 items-center justify-between px-4 md:px-6">
         <Link href="/" className="flex items-center gap-2">
           <Logo className="h-8 w-8 text-primary" />
-          <span className="font-headline text-2xl font-bold text-primary">ReFurnishAI</span>
+          <span className="font-headline text-2xl font-bold text-primary">DIYHUB</span>
         </Link>
         <nav className="hidden items-center gap-6 md:flex">
           <NavLinks />
@@ -89,7 +89,7 @@ const LandingHeader = () => {
                 <div className="flex justify-between items-center py-4 border-b">
                    <Link href="/" className="flex items-center gap-2" onClick={closeMenu}>
                     <Logo className="h-8 w-8 text-primary" />
-                    <span className="font-headline text-2xl font-bold text-primary">ReFurnishAI</span>
+                    <span className="font-headline text-2xl font-bold text-primary">DIYHUB</span>
                   </Link>
                 </div>
                 <nav className="flex-grow flex flex-col items-center justify-center gap-6 text-center">

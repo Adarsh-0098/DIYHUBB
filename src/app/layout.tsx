@@ -5,7 +5,7 @@ import { FirebaseClientProvider } from '@/firebase';
 import Chatbot from '@/components/chatbot/Chatbot';
 
 export const metadata: Metadata = {
-  title: 'ReFurnishAI – AI-Powered Upcycling Platform',
+  title: 'DIYHUB – AI-Powered Upcycling Platform',
   description: 'AI-Powered Upcycling Platform for Sustainable Furniture Transformation',
 };
 
