@@ -1,17 +1,27 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import UploadForm from './components/UploadForm';
 import ResultsDisplay from './components/ResultsDisplay';
 import type { AnalyzeUploadedFurnitureOutput } from '@/ai/flows/analyze-uploaded-furniture';
 import { runAnalysis } from './actions';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Terminal } from 'lucide-react';
+import { Loader2, Terminal } from 'lucide-react';
+import { useUser } from '@/firebase';
+import { useRouter } from 'next/navigation';
 
 export default function UploadPage() {
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
   const [analysisResult, setAnalysisResult] = useState<AnalyzeUploadedFurnitureOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
 
   const handleAnalysis = async (formData: FormData) => {
     setIsLoading(true);
@@ -27,6 +37,14 @@ export default function UploadPage() {
     }
     setIsLoading(false);
   };
+
+  if (isUserLoading || !user) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto px-4 md:px-6 py-12">
