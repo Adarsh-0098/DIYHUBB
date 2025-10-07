@@ -1,27 +1,17 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import UploadForm from './components/UploadForm';
 import ResultsDisplay from './components/ResultsDisplay';
 import type { AnalyzeUploadedFurnitureOutput } from '@/ai/flows/analyze-uploaded-furniture';
 import { runAnalysis } from './actions';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Loader2, Terminal } from 'lucide-react';
-import { useUser } from '@/firebase';
-import { useRouter } from 'next/navigation';
+import { Terminal } from 'lucide-react';
 
-export default function UploadPage() {
-  const { user, isUserLoading } = useUser();
-  const router = useRouter();
+export default function UploadPageContent() {
   const [analysisResult, setAnalysisResult] = useState<AnalyzeUploadedFurnitureOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!isUserLoading && !user) {
-      router.push('/login');
-    }
-  }, [user, isUserLoading, router]);
 
   const handleAnalysis = async (formData: FormData) => {
     setIsLoading(true);
@@ -37,14 +27,6 @@ export default function UploadPage() {
     }
     setIsLoading(false);
   };
-
-  if (isUserLoading || !user) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <Loader2 className="h-12 w-12 animate-spin" />
-      </div>
-    );
-  }
 
   return (
     <div className="container mx-auto px-4 md:px-6 py-12">
@@ -68,14 +50,15 @@ export default function UploadPage() {
 
         {isLoading && (
           <div className="mt-12 space-y-8">
-            <Skeleton className="h-10 w-1/3 mx-auto" />
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <h2 className="text-center font-headline text-3xl font-bold text-primary mb-8">
+              Analyzing your furniture...
+            </h2>
+            <div className="space-y-6">
               {[...Array(3)].map((_, i) => (
-                <div key={i} className="space-y-4">
-                  <Skeleton className="h-48 w-full" />
+                <div key={i} className="space-y-4 p-6 border rounded-lg">
                   <Skeleton className="h-6 w-3/4" />
-                  <Skeleton className="h-4 w-1/2" />
                   <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-10 w-32" />
                 </div>
               ))}
             </div>

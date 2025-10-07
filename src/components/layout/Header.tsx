@@ -42,10 +42,6 @@ const Header = () => {
     <>
       <Link href="/#about" onClick={closeMenu} className={isMobile ? 'block py-2 text-lg' : "text-sm font-medium text-foreground/80 transition-colors hover:text-primary"}>About</Link>
       <Link href="/#features" onClick={closeMenu} className={isMobile ? 'block py-2 text-lg' : "text-sm font-medium text-foreground/80 transition-colors hover:text-primary"}>Features</Link>
-      <Link href="/gallery" onClick={closeMenu} className={isMobile ? 'block py-2 text-lg' : "text-sm font-medium text-foreground/80 transition-colors hover:text-primary"}>Gallery</Link>
-      <Link href="/forum" onClick={closeMenu} className={isMobile ? 'block py-2 text-lg' : "text-sm font-medium text-foreground/80 transition-colors hover:text-primary"}>Forum</Link>
-      <Link href="/marketplace" onClick={closeMenu} className={isMobile ? 'block py-2 text-lg' : "text-sm font-medium text-foreground/80 transition-colors hover:text-primary"}>Marketplace</Link>
-      {user && <Link href="/upload" onClick={closeMenu} className={isMobile ? 'block py-2 text-lg' : "text-sm font-medium text-foreground/80 transition-colors hover:text-primary"}>Upload</Link>}
       {user && <Link href="/dashboard" onClick={closeMenu} className={isMobile ? 'block py-2 text-lg' : "text-sm font-medium text-foreground/80 transition-colors hover:text-primary"}>Dashboard</Link>}
     </>
   );

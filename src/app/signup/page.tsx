@@ -47,7 +47,7 @@ export default function SignupPage() {
 
   useEffect(() => {
     if (user) {
-      router.push('/upload');
+      router.push('/dashboard');
     }
   }, [user, router]);
   

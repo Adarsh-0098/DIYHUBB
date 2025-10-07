@@ -39,7 +39,7 @@ type ForumComment = {
   postId: string;
 };
 
-const ForumPage = () => {
+export default function ForumPageContent() {
   const firestore = useFirestore();
   const { user } = useUser();
   const [isCreatePostOpen, setIsCreatePostOpen] = useState(false);
@@ -81,7 +81,7 @@ const ForumPage = () => {
   };
 
   return (
-    <div className="container mx-auto max-w-4xl px-4 md:px-6 py-12">
+    <div className="container mx-auto max-w-4xl px-4 md:px-6">
       <div className="flex justify-between items-center mb-8">
         <h1 className="font-headline text-4xl md:text-5xl font-bold text-primary">Community Forum</h1>
         <Button onClick={() => setIsCreatePostOpen(true)}>
@@ -164,9 +164,6 @@ const ForumPage = () => {
     </div>
   );
 };
-
-export default ForumPage;
-
 
 const CreatePostDialog = ({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (isOpen: boolean) => void; }) => {
   const firestore = useFirestore();
@@ -289,18 +286,6 @@ const PostViewDialog = ({ post, onOpenChange }: { post: ForumPost, onOpenChange:
     return [...comments].sort((a, b) => a.createdAt?.toMillis() - b.createdAt?.toMillis());
   }, [comments]);
   
-  useEffect(() => {
-    const handleScrollLock = (isOpen: boolean) => {
-      if (isOpen) {
-        document.body.classList.add('no-scroll');
-      } else {
-        document.body.classList.remove('no-scroll');
-      }
-    };
-    handleScrollLock(true);
-    return () => handleScrollLock(false);
-  }, []);
-
   useEffect(() => {
     if (commentsRef.current) {
         anime({

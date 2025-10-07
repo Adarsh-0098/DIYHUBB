@@ -44,7 +44,7 @@ const formatPrice = (price: number) => {
     }).format(price);
   };
 
-export default function MarketplacePage() {
+export default function MarketplacePageContent() {
   const [filters, setFilters] = useState({
     searchTerm: '',
     category: 'All',
@@ -123,7 +123,7 @@ export default function MarketplacePage() {
   };
 
   return (
-    <div className="container mx-auto px-4 md:px-6 py-12">
+    <div className="container mx-auto px-4 md:px-6">
       <div className="text-center mb-12">
         <h1 className="font-headline text-4xl md:text-5xl font-bold text-primary">Marketplace</h1>
         <p className="mt-4 text-lg text-muted-foreground">

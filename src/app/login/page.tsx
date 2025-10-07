@@ -42,7 +42,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (user) {
-      router.push('/upload');
+      router.push('/dashboard');
     }
   }, [user, router]);
 

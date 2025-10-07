@@ -33,7 +33,7 @@ import { Label } from '@/components/ui/label';
 
 const allMaterials = Array.from(new Set(initialProjects.flatMap(p => p.materials)));
 
-export default function GalleryPage() {
+export default function GalleryPageContent() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedMaterial, setSelectedMaterial] = useState('all');
   const [filteredProjects, setFilteredProjects] = useState<Project[]>([]);
@@ -120,7 +120,7 @@ export default function GalleryPage() {
 
 
   return (
-    <div className="container mx-auto px-4 md:px-6 py-12 pt-28">
+    <div className="container mx-auto px-4 md:px-6">
       <div className="text-center mb-12">
         <h1 className="font-headline text-4xl md:text-5xl font-bold text-primary">DIY Library & Inspiration Gallery</h1>
         <p className="mt-4 text-lg text-muted-foreground">
