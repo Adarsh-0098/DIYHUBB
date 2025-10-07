@@ -39,9 +39,9 @@ const ThreeCanvas = () => {
     currentMount.appendChild(renderer.domElement);
 
     // Lights
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
     scene.add(ambientLight);
-    const directionalLight = new THREE.DirectionalLight(0xae8cff, 3);
+    const directionalLight = new THREE.DirectionalLight(0x9d75ff, 2.5);
     directionalLight.position.set(2, 5, 3);
     scene.add(directionalLight);
 
@@ -63,32 +63,32 @@ const ThreeCanvas = () => {
     
     // Inside the terrarium
     const floorGeometry = new THREE.CylinderGeometry(1.4, 1.4, 0.1, 32);
-    const floorMaterial = new THREE.MeshStandardMaterial({ color: 0x3a2e4a, roughness: 0.8 });
+    const floorMaterial = new THREE.MeshStandardMaterial({ color: 0x221a2c, roughness: 0.8 });
     const floor = new THREE.Mesh(floorGeometry, floorMaterial);
     floor.position.y = -1;
     terrariumGroup.add(floor);
 
     // Miniature furniture (simple shapes)
     const tableGeometry = new THREE.BoxGeometry(0.5, 0.05, 0.3);
-    const tableMaterial = new THREE.MeshStandardMaterial({ color: 0x5c4b7b });
+    const tableMaterial = new THREE.MeshStandardMaterial({ color: 0x483262 });
     const table = new THREE.Mesh(tableGeometry, tableMaterial);
     table.position.set(0.2, -0.95, 0.2);
     terrariumGroup.add(table);
 
     const chairGeometry = new THREE.BoxGeometry(0.2, 0.4, 0.2);
-    const chairMaterial = new THREE.MeshStandardMaterial({ color: 0x7e6a9f });
+    const chairMaterial = new THREE.MeshStandardMaterial({ color: 0x694b8b });
     const chair = new THREE.Mesh(chairGeometry, chairMaterial);
     chair.position.set(-0.2, -0.78, -0.3);
     terrariumGroup.add(chair);
 
     // Miniature plants (cones and spheres)
-    const plant1Pot = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.08, 0.15, 8), new THREE.MeshStandardMaterial({ color: 0x9f8cc4 }));
+    const plant1Pot = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.08, 0.15, 8), new THREE.MeshStandardMaterial({ color: 0x8a70a3 }));
     plant1Pot.position.set(0.8, -0.9, 0.5);
     const plant1Leaves = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.3, 8), new THREE.MeshStandardMaterial({ color: 0x7afc96 }));
     plant1Leaves.position.set(0.8, -0.75, 0.5);
     terrariumGroup.add(plant1Pot, plant1Leaves);
     
-    const plant2Pot = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.1, 0.12, 8), new THREE.MeshStandardMaterial({ color: 0x9f8cc4 }));
+    const plant2Pot = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.1, 0.12, 8), new THREE.MeshStandardMaterial({ color: 0x8a70a3 }));
     plant2Pot.position.set(-0.7, -0.9, 0.3);
     const plant2Ball = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 16), new THREE.MeshStandardMaterial({ color: 0x4dcc6a }));
     plant2Ball.position.set(-0.7, -0.7, 0.3);
@@ -107,7 +107,7 @@ const ThreeCanvas = () => {
     dustGeometry.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
     const dustMaterial = new THREE.PointsMaterial({
         size: 0.015,
-        color: 0xddcffc,
+        color: 0xc4aeff,
         transparent: true,
         opacity: 0.5,
         blending: THREE.AdditiveBlending
